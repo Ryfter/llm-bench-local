@@ -102,7 +102,7 @@ def render(jobs: dict[str, J.Job], rows: list[dict], verdicts: dict[str, dict],
         speed.setdefault((k[2], k[1]), []).append(t["latency"])
     slowest = max((mean(v) for v in speed.values()), default=1) or 1
     out.append(_table(["Model", "", "Seconds"], [
-        _bar(mean(v) / slowest, f"{model} ({machine})", machine == "mac") + f"<td>{mean(v):.2f}</td></tr>"
+        _bar(mean(v) / slowest, f"{model} ({machine})", machine.startswith("mac")) + f"<td>{mean(v):.2f}</td></tr>"
         for (model, machine), v in sorted(speed.items(), key=lambda kv: mean(kv[1]))]))
 
     out.append("<h2>Where they fail</h2>")
