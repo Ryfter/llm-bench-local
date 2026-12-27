@@ -62,7 +62,8 @@ def list_jobs() -> None:
     for name, job in sorted(_jobs().items()):
         v = verdicts.get(name)
         tail = f"{v['verdict']}  {v['model']} [{v['variant']}]" if v else "not judged yet"
-        typer.echo(f"{name:24} {len(job.cases):3} cases  {tail}")
+        count = str(len(job.cases)).rjust(3)
+        typer.echo(f"{name.ljust(24)} {count} cases  {tail}")
 
 
 @app.command()
@@ -97,7 +98,7 @@ def verdicts() -> None:
     found = J.verdicts(_jobs(), _rows("results.jsonl"), _json(_data() / "machines.json"))
     persist.atomic_write_text(_data() / "verdicts.json", json.dumps(found, indent=1))
     for name, v in sorted(found.items()):
-        typer.echo(f"{name:24} {v['verdict']:17} {v['heldback'][0]}/{v['heldback'][1]}  "
+        typer.echo(f"{name.ljust(24)} {v['verdict']:17} {v['heldback'][0]}/{v['heldback'][1]}  "
                    f"{v['model']} [{v['variant']}] on {v['machine']}")
 
 

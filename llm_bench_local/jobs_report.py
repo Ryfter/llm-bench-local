@@ -9,12 +9,12 @@ from llm_bench_local import jobs as J
 _CSS = """
 :root{--bg:#fff;--card:#f6f7f8;--ink:#191919;--mute:#666;--line:#e3e3e3;--s1:#257de0;--s2:#f47230}
 @media (prefers-color-scheme:dark){:root{--bg:#191919;--card:#232323;--ink:#efefef;--mute:#9c9c9c;--line:#383838;--s1:#338ced;--s2:#e76624}}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;max-width:1100px;margin:auto;padding:24px}
-h2{margin-top:36px}.mute{color:var(--mute)}.tiles{display:flex;gap:12px;flex-wrap:wrap}
-.tile{background:var(--card);border-radius:10px;padding:14px 20px;min-width:150px}.tile b{display:block;font-size:30px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
-td.heat{text-align:center;border:2px solid var(--bg);min-width:74px}.track{background:var(--card);border-radius:4px;width:340px;max-width:50vw}
-.bar{height:12px;border-radius:0 4px 4px 0;background:var(--s1)}.bar.b{background:var(--s2)}
+body{background:var(--bg);color:var(--ink);font: 15px/1.5 system-ui,sans-serif;max-width: 1100px;margin:auto;padding: 24px}
+h2{margin-top: 36px}.mute{color:var(--mute)}.tiles{display:flex;gap: 12px;flex-wrap:wrap}
+.tile{background:var(--card);border-radius: 10px;padding: 14px 20px;min-width: 150px}.tile b{display:block;font-size: 30px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width: 100%}th,td{border-bottom: 1px solid var(--line);padding: 6px 10px;text-align:left;vertical-align:top}
+td.heat{text-align:center;border: 2px solid var(--bg);min-width: 74px}.track{background:var(--card);border-radius: 4px;width: 340px;max-width: 50vw}
+.bar{height: 12px;border-radius: 0 4px 4px 0;background:var(--s1)}.bar.b{background:var(--s2)}
 """
 _ICON = {"local": "✅ local takes it", "draft": "✍️ local drafts, check it",
          "frontier": "⛔ keep on frontier", "not-enough-cases": "… too few cases"}
@@ -26,7 +26,7 @@ def _pct(pair: list[int]) -> float:
 
 def _bar(share: float, label: str, second: bool = False) -> str:
     return (f'<tr><td>{escape(label)}</td><td><div class="track"><div class="bar{" b" if second else ""}" '
-            f'style="width:{share * 100:.0f}%"></div></div></td>')
+            f'style="width: {share * 100:.0f}%"></div></div></td>')
 
 
 def _table(head: list[str], body: list[str]) -> str:

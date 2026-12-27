@@ -101,7 +101,7 @@ def test_bench_resumes_then_do_takes_the_job(tmp_path, monkeypatch):
     done = cli.invoke(app, ["do", "yn"], input="3")
     assert (done.exit_code, done.stdout.strip()) == (0, "yes")
     assert cli.invoke(app, ["jobs", "report"]).exit_code == 0
-    assert "yn" in (tmp_path / "jobs" / "report.html").read_text()
+    assert "yn" in (tmp_path / "jobs" / "report.html").read_text(encoding="utf-8")
 
     changed = _job(variants={"plain": {"prompt": "New wording {INPUT}"}})
     monkeypatch.setattr(jobs_cli, "_jobs", lambda: {"yn": changed})
