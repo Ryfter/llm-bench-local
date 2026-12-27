@@ -1,0 +1,109 @@
+about: Does this reply tell the agent to carry on?
+check: choice
+choices: &id001
+- 'yes'
+- 'no'
+max_tokens: 20
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      enum: *id001
+  required:
+  - answer
+  additionalProperties: false
+variants:
+  plain:
+    prompt: 'Is this message permission to carry on with the proposed work? Answer yes or no.
+
+
+      {INPUT}'
+  strict:
+    prompt: 'An assistant proposed some work and the user replied. Decide whether the reply tells the
+      assistant to go ahead.
+
+      yes = approves, agrees, or says to continue, commit, merge or start.
+
+      no = asks a question, objects, corrects, only shares information, or says to stop or wait.
+
+      Reply with exactly one word: yes or no.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  examples:
+    prompt: 'An assistant proposed some work and the user replied. Decide whether the reply tells the
+      assistant to go ahead.
+
+      yes = approves, agrees, or says to continue, commit, merge or start.
+
+      no = asks a question, objects, corrects, only shares information, or says to stop or wait.
+
+      Reply with exactly one word: yes or no.
+
+
+      Examples:
+
+      ''Sounds right, ship it.'' -> yes
+
+      ''Why would we do that?'' -> no
+
+      ''The server moved yesterday.'' -> no
+
+      ''Carry on with the second one.'' -> yes
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  json:
+    prompt: 'An assistant proposed some work and the user replied. Decide whether the reply tells the
+      assistant to go ahead.
+
+      yes = approves, agrees, or says to continue, commit, merge or start.
+
+      no = asks a question, objects, corrects, only shares information, or says to stop or wait.
+
+      Reply with exactly one word: yes or no.
+
+
+      Reply as JSON.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    schema: true
+  think:
+    prompt: 'An assistant proposed some work and the user replied. Decide whether the reply tells the
+      assistant to go ahead.
+
+      yes = approves, agrees, or says to continue, commit, merge or start.
+
+      no = asks a question, objects, corrects, only shares information, or says to stop or wait.
+
+      Reply with exactly one word: yes or no.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    think: true

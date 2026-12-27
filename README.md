@@ -28,6 +28,23 @@ constrained prompt for small models. Theme `cooking`. See
 
 ---
 
+## Your own jobs
+
+The batteries compare models in general. A **job** is one small, checkable piece of *your* work,
+such as "is this reply a go-ahead?" or "which commit type is this change?". Generic examples ship in
+`llm_bench_local/example_jobs/`; your own cases go in `~/.llm-bench-local/personal/<job>/cases.jsonl`
+(one `{"id", "input", "expect"}` per line), outside any repository, and replace the examples.
+
+    llm-bench-local jobs bench --url http://localhost:1234 --machine pc --model <key>   # every prompt style, resumable
+    llm-bench-local jobs bench --engine ollama --url http://localhost:11434 --machine pc-ollama --model <tag>
+    llm-bench-local jobs verdicts     # pick on practice cases, judge on held-back ones
+    llm-bench-local jobs report       # private HTML report
+    llm-bench-local do go-ahead < message.txt
+
+`do` runs a job only if a local model passed at least 90% of 10 or more held-back cases (and beat
+always guessing the commonest answer). Otherwise it exits non-zero and the caller does the job.
+`jobs export-training` writes fine-tuning data from the practice cases only.
+
 ## About
 
 Local-model ecosystems move fast and the "best" model is rarely the biggest one.

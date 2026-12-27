@@ -55,7 +55,8 @@ class OpenAIClient:
         )
 
     def chat(self, model: str, prompt: str, max_tokens: int = 512,
-             temperature: float = 0.0) -> ChatResult:
+             temperature: float = 0.0, response_format: dict | None = None,
+             reasoning_effort: str | None = None) -> ChatResult:
         payload = {
             "model": model,
             "messages": [{"role": "user", "content": prompt}],
@@ -64,6 +65,10 @@ class OpenAIClient:
             "stream": True,
             "stream_options": {"include_usage": True},
         }
+        if response_format is not None:
+            payload["response_format"] = response_format
+        if reasoning_effort is not None:
+            payload["reasoning_effort"] = reasoning_effort
         # This is the only place a request is built, so it is the only place
         # the check has to live. A server-side tool or web-search call would be
         # scored as though the model produced it.

@@ -1,0 +1,10 @@
+{"id": "ex-00", "input": "Add a dark mode.", "expect": "do"}
+{"id": "ex-01", "input": "What is a rebase?", "expect": "explain"}
+{"id": "ex-02", "input": "Fix the login bug.", "expect": "do"}
+{"id": "ex-03", "input": "Which port does it use?", "expect": "explain"}
+{"id": "ex-04", "input": "Delete the old branch.", "expect": "do"}
+{"id": "ex-05", "input": "Did the build pass?", "expect": "explain"}
+{"id": "ex-06", "input": "Write a README.", "expect": "do"}
+{"id": "ex-07", "input": "Give me the difference between those two.", "expect": "explain"}
+{"id": "ex-08", "input": "Update the version number.", "expect": "do"}
+{"id": "ex-09", "input": "Who owns this repo?", "expect": "explain"}

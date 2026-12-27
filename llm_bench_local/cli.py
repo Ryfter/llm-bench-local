@@ -5,9 +5,11 @@ from pathlib import Path
 
 import typer
 
-from llm_bench_local import legacy
+from llm_bench_local import jobs_cli, legacy
 
 app = typer.Typer(help="A gauntlet of trials for local models.")
+app.add_typer(jobs_cli.app, name="jobs")
+app.command("do")(jobs_cli.do)
 
 
 @app.callback()

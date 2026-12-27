@@ -1,0 +1,167 @@
+about: Why did this agent command fail?
+check: choice
+choices: &id001
+- blocked
+- missing-file
+- test-failure
+- bad-tool-call
+- auth
+- timeout
+- shell-syntax
+- missing-command
+- other
+max_tokens: 20
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      enum: *id001
+  required:
+  - answer
+  additionalProperties: false
+variants:
+  plain:
+    prompt: 'Why did this command fail? Answer one of: blocked, missing-file, test-failure, bad-tool-call,
+      auth, timeout, shell-syntax, missing-command, other.
+
+
+      {INPUT}'
+  strict:
+    prompt: 'Classify why this coding-agent command failed.
+
+      blocked = a safety rule, permission policy or the user refused it.
+
+      missing-file = a file, folder or path does not exist.
+
+      test-failure = tests, build, lint or type check ran and reported failures.
+
+      bad-tool-call = the tool was given wrong arguments or an edit did not match the file.
+
+      auth = sign-in or credentials failed.
+
+      timeout = ran out of time.
+
+      shell-syntax = the shell could not parse the command (quoting, glob, argument list).
+
+      missing-command = a program or module is not installed.
+
+      other = anything else.
+
+      Reply with only the category name.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  examples:
+    prompt: 'Classify why this coding-agent command failed.
+
+      blocked = a safety rule, permission policy or the user refused it.
+
+      missing-file = a file, folder or path does not exist.
+
+      test-failure = tests, build, lint or type check ran and reported failures.
+
+      bad-tool-call = the tool was given wrong arguments or an edit did not match the file.
+
+      auth = sign-in or credentials failed.
+
+      timeout = ran out of time.
+
+      shell-syntax = the shell could not parse the command (quoting, glob, argument list).
+
+      missing-command = a program or module is not installed.
+
+      other = anything else.
+
+      Reply with only the category name.
+
+
+      Examples:
+
+      ''cat: a.txt: No such file or directory'' -> missing-file
+
+      ''zsh: no matches found: *.log'' -> shell-syntax
+
+      ''3 failed, 40 passed'' -> test-failure
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  json:
+    prompt: 'Classify why this coding-agent command failed.
+
+      blocked = a safety rule, permission policy or the user refused it.
+
+      missing-file = a file, folder or path does not exist.
+
+      test-failure = tests, build, lint or type check ran and reported failures.
+
+      bad-tool-call = the tool was given wrong arguments or an edit did not match the file.
+
+      auth = sign-in or credentials failed.
+
+      timeout = ran out of time.
+
+      shell-syntax = the shell could not parse the command (quoting, glob, argument list).
+
+      missing-command = a program or module is not installed.
+
+      other = anything else.
+
+      Reply with only the category name.
+
+
+      Reply as JSON.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    schema: true
+  think:
+    prompt: 'Classify why this coding-agent command failed.
+
+      blocked = a safety rule, permission policy or the user refused it.
+
+      missing-file = a file, folder or path does not exist.
+
+      test-failure = tests, build, lint or type check ran and reported failures.
+
+      bad-tool-call = the tool was given wrong arguments or an edit did not match the file.
+
+      auth = sign-in or credentials failed.
+
+      timeout = ran out of time.
+
+      shell-syntax = the shell could not parse the command (quoting, glob, argument list).
+
+      missing-command = a program or module is not installed.
+
+      other = anything else.
+
+      Reply with only the category name.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    think: true
