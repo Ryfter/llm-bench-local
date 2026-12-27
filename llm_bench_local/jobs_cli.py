@@ -80,7 +80,8 @@ def bench(
     if engine not in J.ENGINES:
         raise typer.BadParameter(f"engine must be one of {', '.join(J.ENGINES)}")
     chosen = {n: j for n, j in _jobs().items() if not job or n in job}
-    client = OpenAIClient(url)
+    # Small jobs answer in seconds; a silent three minutes is a lost request.
+    client = OpenAIClient(url, timeout=180.0)
     if not client.ping():
         typer.echo(f"{machine}: no server answering", err=True)
         raise typer.Exit(UNREACHABLE)
