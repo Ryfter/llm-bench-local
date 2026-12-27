@@ -123,3 +123,18 @@ def test_training_export_never_contains_a_heldback_case():
     rows = J.training_rows({"yn": job})
     assert rows and held
     assert not held & {r["messages"][0]["content"].removeprefix("Q: ") for r in rows}
+
+
+def test_a_model_that_thinks_anyway_gets_a_second_try_with_room():
+    budgets = []
+
+    class Thinker:
+        def chat(self, model, prompt, max_tokens=0, **kwargs):
+            budgets.append(max_tokens)
+            empty = max_tokens < 1000
+            return ChatResult(text="" if empty else "yes", latency_s=1.0,
+                              finish_reason="length" if empty else "stop")
+
+    job = _job(max_tokens=20)
+    reply = J.ask(Thinker(), job, job.variants["plain"], "m", "1")
+    assert (reply.text, reply.latency_s, budgets) == ("yes", 2.0, [20, 2048])

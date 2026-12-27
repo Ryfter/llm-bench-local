@@ -154,10 +154,20 @@ def ask(client: OpenAIClient, job: Job, variant: Variant, model: str, text: str)
     if variant.schema_ and job.output_schema:
         response_format = {"type": "json_schema", "json_schema": {
             "name": "answer", "strict": True, "schema": job.output_schema}}
-    budget = job.max_tokens if not variant.think else max(job.max_tokens * 8, 2048)
-    return client.chat(model, variant.prompt.replace(INPUT, text), max_tokens=budget,
-                       response_format=response_format,
-                       reasoning_effort=None if variant.think else "none")
+    roomy = max(job.max_tokens * 8, 2048)
+
+    def call(budget: int):
+        return client.chat(model, variant.prompt.replace(INPUT, text), max_tokens=budget,
+                           response_format=response_format,
+                           reasoning_effort=None if variant.think else "none")
+
+    reply = call(roomy if variant.think else job.max_tokens)
+    if reply.truncated and not reply.text.strip() and not variant.think:
+        # Some models think even when told not to, and use up the whole budget.
+        first = reply.latency_s
+        reply = call(roomy)
+        reply.latency_s += first
+    return reply
 
 
 def is_heldback(case_id: str) -> bool:
