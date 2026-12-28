@@ -168,3 +168,18 @@ def test_latency_does_not_depend_on_the_coarse_monotonic_clock(monkeypatch):
     client = OpenAIClient(base_url="http://w:1", transport=httpx.MockTransport(handler))
     reply = client.chat(model="m", prompt="p", max_tokens=1)
     assert reply.latency_s > 0
+
+
+def test_client_reasoning_effort_applies_unless_a_call_names_its_own():
+    seen = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(json.loads(request.content).get("reasoning_effort"))
+        return httpx.Response(200, text=sse("ok"))
+
+    for default in (None, "none"):
+        client = OpenAIClient(base_url="http://box:1234", reasoning_effort=default,
+                              transport=httpx.MockTransport(handler))
+        client.chat(model="m", prompt="hi")
+        client.chat(model="m", prompt="hi", reasoning_effort="high")
+    assert seen == [None, "high", "none", "high"]

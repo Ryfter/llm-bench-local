@@ -344,6 +344,10 @@ def run(
         "full", "--suite",
         help="Run size: quick (about 27 cases), medium (about 90), full (everything)",
     ),
+    reasoning_effort: str = typer.Option(
+        None, "--reasoning-effort",
+        help="Sent with every request, e.g. none to turn thinking off. Use a separate run id per setting",
+    ),
 ) -> None:
     """Run the gauntlet: sequence the work matrix and execute it against live targets."""
     from datetime import datetime
@@ -411,7 +415,8 @@ def run(
     suite_file.write_text(suite_id, encoding="utf-8")
 
     def factory(base_url: str, api_key=None) -> OpenAIClient:
-        return OpenAIClient(base_url=base_url, api_key=legacy.env("API_KEY"))
+        return OpenAIClient(base_url=base_url, api_key=legacy.env("API_KEY"),
+                            reasoning_effort=reasoning_effort)
 
     mode = ("clearing the GPU first and keeping one model resident at a time"
             if exclusive_vram else "sharing the GPU with whatever else is loaded")

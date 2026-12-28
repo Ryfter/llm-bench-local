@@ -44,9 +44,13 @@ class OpenAIClient:
         timeout: float = 600.0,
         transport: httpx.BaseTransport | None = None,
         require_key: bool = False,
+        # Sent with every chat that does not name its own; None leaves the
+        # server's default (a reasoning model thinks as much as it likes).
+        reasoning_effort: str | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         key = api_key.strip() if isinstance(api_key, str) else api_key
+        self._reasoning_effort = reasoning_effort
         if require_key and not key:
             raise errors.LLMBenchError("a nonblank API key is required")
         headers = {"Authorization": f"Bearer {key}"} if key else {}
@@ -67,8 +71,9 @@ class OpenAIClient:
         }
         if response_format is not None:
             payload["response_format"] = response_format
-        if reasoning_effort is not None:
-            payload["reasoning_effort"] = reasoning_effort
+        effort = reasoning_effort or self._reasoning_effort
+        if effort is not None:
+            payload["reasoning_effort"] = effort
         # This is the only place a request is built, so it is the only place
         # the check has to live. A server-side tool or web-search call would be
         # scored as though the model produced it.
