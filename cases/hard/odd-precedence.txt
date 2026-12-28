@@ -1,0 +1,7 @@
+Write `evaluate(text)` for integer expressions with + - * / and parentheses, using these rules,
+which differ from normal arithmetic: + and - bind TIGHTER than * and /. All binary operators are
+left-associative. Unary minus binds tightest of all and may repeat. / truncates toward zero.
+Spaces may appear anywhere between tokens. Do not use eval or exec. Raise ZeroDivisionError on
+division by zero.
+
+Output only Python code.

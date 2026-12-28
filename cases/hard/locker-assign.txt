@@ -1,0 +1,8 @@
+Write `assign(lockers, parcels)`. `lockers` is a list of (locker_id, size) and `parcels` a list
+of (parcel_id, size), in arrival order. Each parcel takes the smallest free locker whose size is
+at least the parcel's size; ties go to the lowest locker_id. A parcel with size 0 is a pickup:
+its parcel_id names an earlier parcel, whose locker becomes free again. A pickup of an unknown or
+already picked-up parcel is ignored. A parcel that fits nowhere is skipped and never retried.
+Return a dict parcel_id -> locker_id for every parcel that was ever given a locker.
+
+Output only Python code.

@@ -1,0 +1,10 @@
+Write class `Ledger`. `Ledger(balance)` starts with that many cents. `hold(key, amount)` reserves
+funds: succeeds only if amount > 0, the key was never used before, and amount <= available().
+`capture(key, amount=None)` takes money from an open hold: None means all of it; a smaller amount
+takes that much and releases the rest; more than the hold fails. `void(key)` releases an open
+hold. Each of these three returns True on success and False otherwise, changing nothing on
+failure. Repeating a capture or void that already succeeded with the same arguments returns True
+again without changing anything. `available()` is balance minus open holds; `balance()` is money
+not yet captured.
+
+Output only Python code.

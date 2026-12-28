@@ -1,0 +1,9 @@
+Write class `Cache(capacity)`. `put(key, value, now, ttl=None, pinned=False)` stores an entry that
+expires at now+ttl (it is gone when now >= that time; None means never). Replacing a key replaces
+all of its settings. `get(key, now)` returns the value or None, and a successful get makes the key
+most recently used; so does put. When a put of a NEW key would exceed capacity, first drop every
+expired entry; if still full, drop the least recently used UNPINNED entry; if every entry is
+pinned, the put does nothing and returns False. Otherwise put returns True.
+`size(now)` is the number of unexpired entries.
+
+Output only Python code.

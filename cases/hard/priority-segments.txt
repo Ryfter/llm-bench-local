@@ -1,0 +1,7 @@
+Write `flatten(spans)`. Each span is (start, end, priority, label) covering the half-open range
+[start, end) of integers. Where spans overlap, the highest priority wins; for equal priority the
+span appearing LATER in the list wins. Spans with end <= start cover nothing. Return the covered
+ranges as a sorted list of (start, end, label), merging neighbours that touch and share a label.
+Gaps are not listed.
+
+Output only Python code.
