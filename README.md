@@ -267,6 +267,27 @@ its cells. The frontier baseline never runs without `LLM_BENCH_LOCAL_FRONTIER_AP
 
 ---
 
+## Machine load
+
+A run can record what the inference box was doing: GPU and CPU temperature, fan speeds,
+video memory, RAM and GPU power. Tell each box how to sample itself in your private
+`targets.yaml`; the command prints CSV until it is stopped:
+
+```yaml
+boxes:
+  - id: box-b
+    hardware: "RTX 5090 desktop"
+    vram_gb: 32
+    telemetry_command: [ssh, <box-b-host>, "powershell -ExecutionPolicy Bypass -File telemetry.ps1 -Every 5 -Minutes 720"]
+```
+
+`run` and `depth` save the samples in the run folder and print the peaks for each model.
+For `jobs bench`, map the `--machine` label to the same kind of command in
+`~/.llm-bench-local/jobs/telemetry.json`. [`scripts/telemetry.ps1`](scripts/telemetry.ps1)
+is the sampler for Windows: copy it to the box. It reads the GPU through `nvidia-smi`.
+Fan speeds and CPU temperature come from Alienware's interface, need an administrator
+session, and stay empty on other hardware. A sampler that fails never stops a run.
+
 ## The scorecard contract
 
 ```jsonc

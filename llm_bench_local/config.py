@@ -29,6 +29,9 @@ class Box(BaseModel):
     vram_gb: float
     usage_class: Literal["tight", "broad"] = "broad"
     busy: bool = False
+    # Run on this machine while a run is going; prints CSV samples until stopped
+    # (see scripts/telemetry.ps1). Lives in your private config.
+    telemetry_command: list[str] = Field(default_factory=list)
 
 
 class ModelProfile(BaseModel):

@@ -308,6 +308,19 @@ def release(
         typer.echo("Nothing to release: every run is still going.")
 
 
+def _recorders(cfg, only_models: list[str] | None, run_dir) -> list:
+    """One telemetry recorder for each box this run uses that says how to sample it."""
+    from llm_bench_local.recorder import Recorder
+
+    boxes = {}
+    for profile in cfg.models:
+        box = cfg.box_for_target(profile.target)
+        if box and box.telemetry_command and (not only_models or profile.id in only_models):
+            boxes[box.id] = box
+    return [Recorder(box.telemetry_command, run_dir / f"telemetry-{box.id}.csv")
+            for box in boxes.values()]
+
+
 @app.command()
 def run(
     config: str = typer.Option(None, "--config", "-c", help="Path to targets.yaml"),
@@ -357,6 +370,7 @@ def run(
     from llm_bench_local.client import OpenAIClient
     from llm_bench_local.config import busy_checker, load_config
     from llm_bench_local.models import RunMeta
+    from llm_bench_local.recorder import write_report
     from llm_bench_local.runner import RunPaths, assemble_scorecard, execute_plan, write_meta
     from llm_bench_local.runstatus import marker_path
     from llm_bench_local.scorecard import (
@@ -428,7 +442,10 @@ def run(
     )
 
     lamp = _spawn_overlay() if overlay else None
+    recorders = _recorders(cfg, list(models) if models else None, paths.root)
     try:
+        for recorder in recorders:
+            recorder.__enter__()
         cells = execute_plan(cfg, bats, paths, base_dir=prompts, client_factory=factory,
                              only_models=list(models) if models else None,
                              resume=bool(resume_id),
@@ -449,6 +466,9 @@ def run(
         if lamp is not None:
             _stop_overlay(lamp)
         raise
+    finally:
+        for recorder in recorders:
+            recorder.__exit__(None, None, None)
 
     if lamp is not None:
         _stop_overlay(lamp)
@@ -460,6 +480,9 @@ def run(
     scorecard = assemble_scorecard(meta, paths)
     typer.echo(render_markdown(scorecard, share=share))
     typer.echo(f"\nRan {len(cells)} cell(s). Run dir: {paths.root}")
+    for recorder in recorders:
+        if table := write_report(recorder.path):
+            typer.echo(f"\nMachine load while this ran:\n{table}")
     for low in low_coverage_cells(scorecard.cells):
         typer.echo(f"warning: {low.model} {low.capability}: only {scored_count(low)} of "
                    f"{low.cases} cases scored ({(low.scored_coverage or 0) * 100:.0f}%); "
@@ -481,17 +504,20 @@ def depth(
 ) -> None:
     """Measure effective context via needle-at-depth retrieval (special battery)."""
     from datetime import datetime
+    from pathlib import Path
 
     from llm_bench_local import __version__
     from llm_bench_local.batteries.context_depth import run_context_depth
     from llm_bench_local.client import OpenAIClient
     from llm_bench_local.config import load_config
     from llm_bench_local.models import RunMeta, Scorecard
+    from llm_bench_local.recorder import Recorder, write_report
+    from llm_bench_local.runner import RunPaths
     from llm_bench_local.scorecard import merge_into_scorecard, write_json
 
     cfg = load_config(config)
     try:
-        tgt, _box = cfg.require_runnable_target(target)
+        tgt, box = cfg.require_runnable_target(target)
     except Exception as exc:
         typer.echo(str(exc))
         raise typer.Exit(code=1) from exc
@@ -504,10 +530,18 @@ def depth(
     lengths = lengths or [max_context]
 
     client = OpenAIClient(base_url=tgt.base_url, api_key=legacy.env("API_KEY"))
+    log = None
+    if box.telemetry_command:
+        paths = RunPaths.for_run_id(datetime.now(UTC).strftime("depth-%Y%m%dT%H%M%SZ"))
+        paths.ensure()
+        log = paths.root / f"telemetry-{box.id}.csv"
     try:
-        cd = run_context_depth(client, model=model, advertised=max_context, lengths=lengths)
+        with Recorder(box.telemetry_command, log or Path()):
+            cd = run_context_depth(client, model=model, advertised=max_context, lengths=lengths)
     finally:
         client.close()
+    if log and (table := write_report(log)):
+        typer.echo(f"Machine load while this ran ({log}):\n{table}")
 
     typer.echo(f"{model}: advertised {max_context} -> effective_90pct {cd.effective_90pct}")
     if into:

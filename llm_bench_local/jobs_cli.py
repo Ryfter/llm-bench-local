@@ -12,6 +12,7 @@ import typer
 from llm_bench_local import errors, jobs_report, legacy, persist
 from llm_bench_local import jobs as J
 from llm_bench_local.client import OpenAIClient
+from llm_bench_local.recorder import Recorder, write_report
 
 app = typer.Typer(help="Benchmark your own small jobs and hand the proven ones to local models.")
 
@@ -93,10 +94,17 @@ def bench(
         raise typer.Exit(UNREACHABLE)
     urls = _json(_data() / "machines.json") | {machine: url}
     persist.atomic_write_text(_data() / "machines.json", json.dumps(urls, indent=1))
-    got = J.bench(chosen, model, client=client, machine=machine, results=_data() / "results.jsonl",
-                  gate=gate, engine=engine, deadline=_until(until) if until else None,
-                  log=lambda line: print(f"{time.strftime('%H:%M:%S')} {line}", flush=True))
+    # telemetry.json maps a machine label to the command that samples it.
+    command = _json(_data() / "telemetry.json").get(machine, [])
+    log = _data() / f"telemetry-{machine}-{time.strftime('%Y%m%dT%H%M%S')}.csv"
+    with Recorder(command, log):
+        got = J.bench(chosen, model, client=client, machine=machine,
+                      results=_data() / "results.jsonl", gate=gate, engine=engine,
+                      deadline=_until(until) if until else None,
+                      log=lambda line: print(f"{time.strftime('%H:%M:%S')} {line}", flush=True))
     typer.echo(f"{got} answers recorded")
+    if table := write_report(log):
+        typer.echo(f"\nMachine load while this ran ({log}):\n{table}")
 
 
 @app.command()
