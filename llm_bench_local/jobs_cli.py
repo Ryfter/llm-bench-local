@@ -48,7 +48,13 @@ def _json(path: Path) -> dict:
 
 
 def _until(clock: str) -> float:
-    """The next time the clock reads HH:MM."""
+    """The next time the clock reads HH:MM, or exactly YYYY-MM-DDTHH:MM.
+
+    A script that runs several benches needs the dated form: a bare time that
+    has already passed means tomorrow.
+    """
+    if "T" in clock:
+        return datetime.fromisoformat(clock).timestamp()
     now = datetime.now()
     hour, minute = map(int, clock.split(":"))
     then = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
@@ -74,7 +80,7 @@ def bench(
     model: list[str] = typer.Option(..., "--model", help="Model key (repeatable)"),
     job: list[str] = typer.Option([], "--job", help="Only these jobs"),
     gate: str | None = typer.Option(None, help="Command that exits 0 when it is OK to use the GPU"),
-    until: str | None = typer.Option(None, help="Stop at this time, HH:MM"),
+    until: str | None = typer.Option(None, help="Stop at HH:MM or YYYY-MM-DDTHH:MM"),
 ) -> None:
     """Run every missing answer. One model at a time; safe to stop and rerun."""
     if engine not in J.ENGINES:

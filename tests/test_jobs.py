@@ -1,4 +1,5 @@
 import json
+import time
 
 from typer.testing import CliRunner
 
@@ -138,3 +139,9 @@ def test_a_model_that_thinks_anyway_gets_a_second_try_with_room():
     job = _job(max_tokens=20)
     reply = J.ask(Thinker(), job, job.variants["plain"], "m", "1")
     assert (reply.text, reply.latency_s, budgets) == ("yes", 2.0, [20, 2048])
+
+
+def test_dated_deadline_stays_in_the_past():
+    from llm_bench_local.jobs_cli import _until
+
+    assert _until("2000-01-01T06:00") < time.time() < _until("06:00")
