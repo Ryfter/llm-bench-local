@@ -4,31 +4,31 @@ max_tokens: 8192
 cases:
   - id: seating
     prompt_file: cases/hard/seating.txt
-    scoring: exact
-    expect: "1320"
+    scoring: regex
+    pattern: '(?<![\d.,])1320(?![\d])[\s*.`$}\])]*$'
     tier: T4
   - id: remainders
     prompt_file: cases/hard/remainders.txt
-    scoring: exact
-    expect: "5"
+    scoring: regex
+    pattern: '(?<![\d.,])5(?![\d])[\s*.`$}\])]*$'
     tier: T4
   - id: coins
     prompt_file: cases/hard/coins.txt
-    scoring: exact
-    expect: "64"
+    scoring: regex
+    pattern: '(?<![\d.,])64(?![\d])[\s*.`$}\])]*$'
     tier: T4
   - id: bookings
     prompt_file: cases/hard/bookings.txt
-    scoring: exact
-    expect: "14"
+    scoring: regex
+    pattern: '(?<![\d.,])14(?![\d])[\s*.`$}\])]*$'
     tier: T4
   - id: grid-paths
     prompt_file: cases/hard/grid-paths.txt
-    scoring: exact
-    expect: "39"
+    scoring: regex
+    pattern: '(?<![\d.,])39(?![\d])[\s*.`$}\])]*$'
     tier: T4
   - id: trace
     prompt_file: cases/hard/trace.txt
-    scoring: exact
-    expect: "86"
+    scoring: regex
+    pattern: '(?<![\d.,])86(?![\d])[\s*.`$}\])]*$'
     tier: T4

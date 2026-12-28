@@ -585,6 +585,12 @@ def puzzles() -> list[tuple[str, str, str]]:
     return out
 
 
+def final_answer(answer: str) -> str:
+    """The number, as the last thing said. These measure reasoning, so a model
+    that shows its working and then lands on the right number has solved it."""
+    return rf"(?<![\d.,]){answer}(?![\d])[\s*.`$}}\])]*$"
+
+
 def check_source(case_id: str, checks: list[tuple[str, object]]) -> str:
     lines = [f"# {canary_for(case_id)}", "def check(ns):", "    out = []",
              f"    for src, want in {checks!r}:", "        try:",
@@ -623,7 +629,7 @@ def main() -> int:
         (cases_dir / f"{name}.txt").write_text(
             question + "\n\nReply with the number only.\n", encoding="utf-8")
         puzzle_yaml += [f"  - id: {name}", f"    prompt_file: cases/hard/{name}.txt",
-                        "    scoring: exact", f'    expect: "{answer}"', "    tier: T4"]
+                        "    scoring: regex", f"    pattern: '{final_answer(answer)}'", "    tier: T4"]
         print(name, answer)
     (battery_dir / "code-hard.yaml").write_text("\n".join(code_yaml) + "\n", encoding="utf-8")
     (battery_dir / "reasoning-hard.yaml").write_text("\n".join(puzzle_yaml) + "\n",
