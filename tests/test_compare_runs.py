@@ -3,6 +3,7 @@ from pathlib import Path
 
 _spec = importlib.util.spec_from_file_location(
     "compare_runs", Path(__file__).parent.parent / "scripts" / "compare_runs.py")
+assert _spec is not None and _spec.loader is not None
 compare_runs = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(compare_runs)
 
