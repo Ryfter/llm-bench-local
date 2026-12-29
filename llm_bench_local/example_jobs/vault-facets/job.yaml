@@ -34,6 +34,8 @@ output_schema:
         - nano-banana
         - flux
         - midjourney
+        - perplexity
+        - claude-code
         - any
   required:
   - modality
@@ -44,7 +46,7 @@ variants:
   plain:
     prompt: 'Give this prompt a modality (text, notebooklm, image, skill-bundle), a domain (education,
       coding, research, writing, creative, personal, ops) and a list of targets (notebooklm, chatgpt,
-      claude, grok, t3-code, nano-banana, flux, midjourney, any), as JSON.
+      claude, grok, t3-code, nano-banana, flux, midjourney, perplexity, claude-code, any), as JSON.
 
 
       {INPUT}'
@@ -66,8 +68,8 @@ variants:
       targets: only the tools the prompt names or plainly belongs to, from: notebooklm, chatgpt, claude,
       grok,
 
-      t3-code, nano-banana, flux, midjourney. A NotebookLM prompt targets notebooklm. --ar or --v flags
-      mean
+      t3-code, nano-banana, flux, midjourney, perplexity, claude-code. A NotebookLM prompt targets notebooklm.
+      --ar or --v flags mean
 
       midjourney. If no tool is named or implied, use ["any"].
 
@@ -99,8 +101,8 @@ variants:
       targets: only the tools the prompt names or plainly belongs to, from: notebooklm, chatgpt, claude,
       grok,
 
-      t3-code, nano-banana, flux, midjourney. A NotebookLM prompt targets notebooklm. --ar or --v flags
-      mean
+      t3-code, nano-banana, flux, midjourney, perplexity, claude-code. A NotebookLM prompt targets notebooklm.
+      --ar or --v flags mean
 
       midjourney. If no tool is named or implied, use ["any"].
 
@@ -141,8 +143,8 @@ variants:
       targets: only the tools the prompt names or plainly belongs to, from: notebooklm, chatgpt, claude,
       grok,
 
-      t3-code, nano-banana, flux, midjourney. A NotebookLM prompt targets notebooklm. --ar or --v flags
-      mean
+      t3-code, nano-banana, flux, midjourney, perplexity, claude-code. A NotebookLM prompt targets notebooklm.
+      --ar or --v flags mean
 
       midjourney. If no tool is named or implied, use ["any"].
 
