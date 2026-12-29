@@ -1,0 +1,57 @@
+about: Turn an old image tag list into a scene description.
+check: contains
+max_tokens: 900
+variants:
+  plain:
+    prompt: 'Improve this image prompt.
+
+
+      {INPUT}'
+  strict:
+    prompt: 'Rewrite this old image prompt as a plain description for a current image model.
+
+      Delete quality tags (masterpiece, best quality, 8k, trending on artstation, octane render), model
+      flags
+
+      and negative-prompt lists. Keep every subject, colour, style, place and light word exactly as written.
+
+      Describe subject, setting, lighting, camera or framing, and style in ordinary sentences.
+
+      If an aspect ratio was given, end with "Aspect ratio: W:H". Output only the new prompt.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  examples:
+    prompt: 'Rewrite this old image prompt as a plain description for a current image model.
+
+      Delete quality tags (masterpiece, best quality, 8k, trending on artstation, octane render), model
+      flags
+
+      and negative-prompt lists. Keep every subject, colour, style, place and light word exactly as written.
+
+      Describe subject, setting, lighting, camera or framing, and style in ordinary sentences.
+
+      If an aspect ratio was given, end with "Aspect ratio: W:H". Output only the new prompt.
+
+
+      Example:
+
+      Old: masterpiece, 8k, old sailor, harbour, golden hour, film photo --ar 3:2
+
+      New: A film photograph of an old sailor standing on a harbour wall at golden hour, framed from the
+      waist up. Aspect ratio: 3:2
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'

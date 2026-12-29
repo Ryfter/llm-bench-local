@@ -22,6 +22,12 @@ def test_shipped_examples_load_and_every_answer_passes_its_own_check():
     assert len(jobs) >= 6
     for job in jobs.values():
         for case in job.cases:
+            if job.check == "contains":
+                assert case.reference, (job.name, case.id)
+                assert J.passes(job, case.reference, case.expect), (job.name, case.id)
+                # An unchanged prompt is a failed rewrite.
+                assert not J.passes(job, case.input, case.expect), (job.name, case.id)
+                continue
             right = case.expect if isinstance(case.expect, str) else json.dumps(case.expect)
             assert J.passes(job, right, case.expect), (job.name, case.id)
             assert J.usable(job, right) is not None, (job.name, case.id)
@@ -145,3 +151,13 @@ def test_dated_deadline_stays_in_the_past():
     from llm_bench_local.jobs_cli import _until
 
     assert _until("2000-01-01T06:00") < time.time() < _until("06:00")
+
+
+def test_split_examples_point_at_real_lines():
+    job = J.load_jobs([jobs_cli.EXAMPLES])["vault-split"]
+    for case in job.cases:
+        lines = case.input.split("\n")
+        assert [line.split("|")[0] for line in lines] == [str(n + 1) for n in range(len(lines))]
+        starts = case.expect["starts"]
+        assert starts == sorted(set(starts)) and 1 <= starts[0] and starts[-1] <= len(lines)
+        assert all(lines[n - 1].split("|", 1)[1].strip() for n in starts), case.id

@@ -48,6 +48,8 @@ class Case(BaseModel):
     id: str
     input: str
     expect: Any
+    # A known-good answer. Needed for `contains` cases, whose check is not an answer.
+    reference: str | None = None
 
 
 class Job(BaseModel):

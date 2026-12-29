@@ -1,0 +1,66 @@
+about: On which lines of a prompt dump does each prompt start?
+check: fields
+max_tokens: 400
+context: 8192
+output_schema:
+  type: object
+  properties:
+    starts:
+      type: array
+      items:
+        type: integer
+  required:
+  - starts
+  additionalProperties: false
+variants:
+  plain:
+    prompt: 'On which line numbers does a new prompt start? Answer as JSON {"starts":[...]}.
+
+
+      {INPUT}'
+  strict:
+    prompt: 'This file holds several saved prompts, one after another. Each line starts with its number.
+
+      Find the line where each separate prompt begins. A prompt''s title belongs to it, so give the title''s
+      line.
+
+      Headings, numbered steps and --- rules inside one prompt do not start a new one. A file header or
+      export
+
+      note is not a prompt. Two near-identical prompts still count as two.
+
+      Reply with only JSON: {"starts":[line numbers]}
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  json:
+    prompt: 'This file holds several saved prompts, one after another. Each line starts with its number.
+
+      Find the line where each separate prompt begins. A prompt''s title belongs to it, so give the title''s
+      line.
+
+      Headings, numbered steps and --- rules inside one prompt do not start a new one. A file header or
+      export
+
+      note is not a prompt. Two near-identical prompts still count as two.
+
+      Reply with only JSON: {"starts":[line numbers]}
+
+
+      Reply as JSON.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    schema: true

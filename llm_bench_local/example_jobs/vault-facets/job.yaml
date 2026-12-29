@@ -1,0 +1,162 @@
+about: Which kind of prompt is this, what subject, and which tool is it for?
+check: fields
+max_tokens: 150
+output_schema:
+  type: object
+  properties:
+    modality:
+      type: string
+      enum:
+      - text
+      - notebooklm
+      - image
+      - skill-bundle
+    domain:
+      type: string
+      enum:
+      - education
+      - coding
+      - research
+      - writing
+      - creative
+      - personal
+      - ops
+    targets:
+      type: array
+      items:
+        type: string
+        enum:
+        - notebooklm
+        - chatgpt
+        - claude
+        - grok
+        - t3-code
+        - nano-banana
+        - flux
+        - midjourney
+        - any
+  required:
+  - modality
+  - domain
+  - targets
+  additionalProperties: false
+variants:
+  plain:
+    prompt: 'Give this prompt a modality (text, notebooklm, image, skill-bundle), a domain (education,
+      coding, research, writing, creative, personal, ops) and a list of targets (notebooklm, chatgpt,
+      claude, grok, t3-code, nano-banana, flux, midjourney, any), as JSON.
+
+
+      {INPUT}'
+  strict:
+    prompt: 'Label this saved prompt.
+
+      modality: notebooklm = written for NotebookLM. image = asks an image generator for a picture.
+
+      skill-bundle = a skill folder or SKILL.md with its own scripts or reference files. text = any other
+      prompt.
+
+      domain: education = teaching or studying. coding = software. research = finding and weighing evidence.
+
+      writing = drafting or editing prose. creative = art, fiction, pictures. personal = home and life
+      admin.
+
+      ops = running servers, deploys and machines.
+
+      targets: only the tools the prompt names or plainly belongs to, from: notebooklm, chatgpt, claude,
+      grok,
+
+      t3-code, nano-banana, flux, midjourney. A NotebookLM prompt targets notebooklm. --ar or --v flags
+      mean
+
+      midjourney. If no tool is named or implied, use ["any"].
+
+      Reply with only JSON: {"modality":"...","domain":"...","targets":["..."]}
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  examples:
+    prompt: 'Label this saved prompt.
+
+      modality: notebooklm = written for NotebookLM. image = asks an image generator for a picture.
+
+      skill-bundle = a skill folder or SKILL.md with its own scripts or reference files. text = any other
+      prompt.
+
+      domain: education = teaching or studying. coding = software. research = finding and weighing evidence.
+
+      writing = drafting or editing prose. creative = art, fiction, pictures. personal = home and life
+      admin.
+
+      ops = running servers, deploys and machines.
+
+      targets: only the tools the prompt names or plainly belongs to, from: notebooklm, chatgpt, claude,
+      grok,
+
+      t3-code, nano-banana, flux, midjourney. A NotebookLM prompt targets notebooklm. --ar or --v flags
+      mean
+
+      midjourney. If no tool is named or implied, use ["any"].
+
+      Reply with only JSON: {"modality":"...","domain":"...","targets":["..."]}
+
+
+      Examples:
+
+      "Review this pull request for bugs." -> {"modality":"text","domain":"coding","targets":["any"]}
+
+      "a red barn at dusk --ar 3:2 --v 5" -> {"modality":"image","domain":"creative","targets":["midjourney"]}
+
+      "Make an Audio Overview on chapter 2 for my class." -> {"modality":"notebooklm","domain":"education","targets":["notebooklm"]}
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  json:
+    prompt: 'Label this saved prompt.
+
+      modality: notebooklm = written for NotebookLM. image = asks an image generator for a picture.
+
+      skill-bundle = a skill folder or SKILL.md with its own scripts or reference files. text = any other
+      prompt.
+
+      domain: education = teaching or studying. coding = software. research = finding and weighing evidence.
+
+      writing = drafting or editing prose. creative = art, fiction, pictures. personal = home and life
+      admin.
+
+      ops = running servers, deploys and machines.
+
+      targets: only the tools the prompt names or plainly belongs to, from: notebooklm, chatgpt, claude,
+      grok,
+
+      t3-code, nano-banana, flux, midjourney. A NotebookLM prompt targets notebooklm. --ar or --v flags
+      mean
+
+      midjourney. If no tool is named or implied, use ["any"].
+
+      Reply with only JSON: {"modality":"...","domain":"...","targets":["..."]}
+
+
+      Reply as JSON.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    schema: true

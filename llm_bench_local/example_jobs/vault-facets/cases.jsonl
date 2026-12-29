@@ -1,0 +1,17 @@
+{"id": "facet-00", "input": "Make an Audio Overview where two hosts debate the trade-offs in chapter 4 for my undergraduates.", "expect": {"modality": "notebooklm", "domain": "education", "targets": ["notebooklm"]}}
+{"id": "facet-01", "input": "Using only the uploaded sources, build a study guide with key terms and ten quiz questions for Friday's class.", "expect": {"modality": "notebooklm", "domain": "education", "targets": ["notebooklm"]}}
+{"id": "facet-02", "input": "In NotebookLM, compare what these five papers found about sleep and memory, and list where they disagree.", "expect": {"modality": "notebooklm", "domain": "research", "targets": ["notebooklm"]}}
+{"id": "facet-03", "input": "Act as a brutal senior reviewer. Tear apart this diff and list every bug by severity.", "expect": {"modality": "text", "domain": "coding", "targets": ["any"]}}
+{"id": "facet-04", "input": "Claude, write failing tests first for the date parser, then make them pass.", "expect": {"modality": "text", "domain": "coding", "targets": ["claude"]}}
+{"id": "facet-05", "input": "Paste into T3 Code: split this refactor into small commits and run the tests after each one.", "expect": {"modality": "text", "domain": "coding", "targets": ["t3-code"]}}
+{"id": "facet-06", "input": "Grok, find recent studies on spaced repetition and rate how strong each one's evidence is.", "expect": {"modality": "text", "domain": "research", "targets": ["grok"]}}
+{"id": "facet-07", "input": "Tighten this cover letter to 250 words and keep my own voice.", "expect": {"modality": "text", "domain": "writing", "targets": ["any"]}}
+{"id": "facet-08", "input": "Hey ChatGPT, turn these bullet points into a friendly newsletter intro.", "expect": {"modality": "text", "domain": "writing", "targets": ["chatgpt"]}}
+{"id": "facet-09", "input": "Draft a grading rubric for a 1200-word persuasive essay in a first-year business course.", "expect": {"modality": "text", "domain": "education", "targets": ["any"]}}
+{"id": "facet-10", "input": "Plan a week of dinners for two from what is already in my pantry list.", "expect": {"modality": "text", "domain": "personal", "targets": ["any"]}}
+{"id": "facet-11", "input": "Check why the nightly backup job failed, read the logs and suggest a fix before restarting anything.", "expect": {"modality": "text", "domain": "ops", "targets": ["any"]}}
+{"id": "facet-12", "input": "masterpiece, best quality, lone lighthouse in a storm, octane render, 8k --v 5.2 --ar 16:9", "expect": {"modality": "image", "domain": "creative", "targets": ["midjourney"]}}
+{"id": "facet-13", "input": "Flux prompt: a paper-cut illustration of a fox reading under a streetlamp, warm palette.", "expect": {"modality": "image", "domain": "creative", "targets": ["flux"]}}
+{"id": "facet-14", "input": "Nano Banana: a clean classroom poster showing the water cycle with large labels.", "expect": {"modality": "image", "domain": "education", "targets": ["nano-banana"]}}
+{"id": "facet-15", "input": "SKILL.md: release-notes. Run scripts/collect.py, then follow references/style.md to write the notes.", "expect": {"modality": "skill-bundle", "domain": "coding", "targets": ["any"]}}
+{"id": "facet-16", "input": "Skill folder for Claude: rotate-logs, with SKILL.md and scripts/rotate.sh to trim server logs safely.", "expect": {"modality": "skill-bundle", "domain": "ops", "targets": ["claude"]}}

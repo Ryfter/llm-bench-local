@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- **Prompt-library jobs.** `vault-facets`, `vault-split`, `vault-mod-text`, `vault-mod-notebooklm`
+  and `vault-mod-image` ship with made-up starter cases.
 - **Honest measurement.** Every finished case is saved to the run's private `cases.jsonl` the
   moment it finishes, with the model's reply, token counts and timing, and `--resume` continues
   at the next case instead of the next cell. A cut-off reply is asked once more with twice the

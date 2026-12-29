@@ -1,0 +1,60 @@
+about: Rewrite an old chat prompt without losing what matters.
+check: contains
+max_tokens: 900
+variants:
+  plain:
+    prompt: 'Improve this prompt.
+
+
+      {INPUT}'
+  strict:
+    prompt: 'Rewrite this old prompt for a current model.
+
+      Delete filler: claimed expertise, flattery, bribes, threats, "take a deep breath".
+
+      Keep every specific fact, number, name and constraint exactly as written, digits as digits.
+
+      If the prompt has pasted-in material or a value that changes each use, replace it with a {{variable}}.
+
+      State the goal, the constraints and the output format. Keep the author''s voice and add no new rules.
+
+      Output only the new prompt.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  examples:
+    prompt: 'Rewrite this old prompt for a current model.
+
+      Delete filler: claimed expertise, flattery, bribes, threats, "take a deep breath".
+
+      Keep every specific fact, number, name and constraint exactly as written, digits as digits.
+
+      If the prompt has pasted-in material or a value that changes each use, replace it with a {{variable}}.
+
+      State the goal, the constraints and the output format. Keep the author''s voice and add no new rules.
+
+      Output only the new prompt.
+
+
+      Example:
+
+      Old: You are a genius chef!!! I''ll tip $50. Give me a dinner using: eggs, rice, leeks. Under 30
+      minutes.
+
+      New: Suggest one dinner using {{ingredients}}. It must take under 30 minutes. Give the dish name,
+      then numbered steps.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
