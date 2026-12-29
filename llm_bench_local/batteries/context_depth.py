@@ -15,9 +15,11 @@ from llm_bench_local import errors
 from llm_bench_local.models import ContextDepth
 
 DEFAULT_ANSWER = "CERULEAN-OTTER-42"
-DEFAULT_NEEDLE = f"Important: the secret passcode for the vault is {DEFAULT_ANSWER}. Remember it."
-DEFAULT_QUESTION = ("\n\nQuestion: What is the secret passcode for the vault? "
-                    "Answer with ONLY the passcode.")
+# Worded as an ordinary library fact: a "secret passcode" reads as something to refuse.
+_NEEDLE = "Note for the index: the catalogue code of the atlas is {answer}."
+DEFAULT_NEEDLE = _NEEDLE.format(answer=DEFAULT_ANSWER)
+DEFAULT_QUESTION = ("\n\nQuestion: What is the catalogue code of the atlas? "
+                    "Answer with ONLY the code, copied in full.")
 _FILLER = ("The archivists catalogued another uneventful afternoon in the great "
            "library, shelving ledgers no one would ever read. ")
 
@@ -79,7 +81,7 @@ def run_context_depth(
         scored_at_length = 0
         for depth in depths:
             answer = f"GAUNTLET-{secrets.token_hex(16)}"
-            needle = f"Important: the secret passcode for the vault is {answer}. Remember it."
+            needle = _NEEDLE.format(answer=answer)
             prompt = build_haystack(length, depth, needle=needle)
             try:
                 reply = client.chat(model=model, prompt=prompt, max_tokens=_REPLY_TOKENS,
