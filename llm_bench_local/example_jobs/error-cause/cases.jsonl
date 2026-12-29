@@ -1,0 +1,8 @@
+{"id": "ex-00", "input": "ls: /srv/app: No such file or directory", "expect": "missing-file"}
+{"id": "ex-01", "input": "zsh: parse error near `)'", "expect": "shell-syntax"}
+{"id": "ex-02", "input": "FAILED tests/test_a.py::test_b - assert 1 == 2", "expect": "test-failure"}
+{"id": "ex-03", "input": "Command timed out after 120s", "expect": "timeout"}
+{"id": "ex-04", "input": "remote: Invalid username or password", "expect": "auth"}
+{"id": "ex-05", "input": "bash: jq: command not found", "expect": "missing-command"}
+{"id": "ex-06", "input": "PreToolUse hook: BLOCKED - force push is not allowed", "expect": "blocked"}
+{"id": "ex-07", "input": "InputValidationError: parameter `limit` expected number", "expect": "bad-tool-call"}

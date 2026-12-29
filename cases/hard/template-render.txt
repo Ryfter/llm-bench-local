@@ -1,0 +1,9 @@
+Write `render(template, ctx)`. `{{name}}` is replaced by str(ctx[name]); `{{a.b}}` looks up nested
+dicts; spaces inside the braces are ignored. A missing name renders as an empty string.
+`{{#name}}...{{/name}}` is a section: rendered once per item if the value is a list (the item,
+when a dict, adds its keys on top of the outer context; otherwise it is available as `{{.}}`),
+once if the value is otherwise truthy, not at all if falsy or missing. `{{^name}}...{{/name}}` is
+rendered only when the value is falsy or missing. Sections nest, including same names.
+A backslash before `{{` produces a literal `{{` and removes the backslash.
+
+Output only Python code.

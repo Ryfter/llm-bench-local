@@ -16,7 +16,7 @@ def test_approx_tokens_scales_with_length():
 def test_build_haystack_contains_needle_question_and_target_length():
     prompt = build_haystack(context_tokens=500, depth_fraction=0.5)
     assert DEFAULT_ANSWER in prompt          # the needle answer is embedded
-    assert "passcode" in prompt.lower()      # the retrieval question is appended
+    assert "catalogue code" in prompt.lower()      # the retrieval question is appended
     # filled to roughly the requested size (within 25%)
     assert 0.75 * 500 <= approx_tokens(prompt) <= 1.5 * 500
 
@@ -58,7 +58,7 @@ def test_run_context_depth_finds_cutoff():
     def handler(request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         prompt = body["messages"][0]["content"]
-        found = re.search(r"passcode for the vault is (GAUNTLET-[0-9a-f]+)", prompt)
+        found = re.search(r"catalogue code of the atlas is (GAUNTLET-[0-9a-f]+)", prompt)
         assert found is not None
         answer = found.group(1)
         text = answer if len(request.content) <= 6000 else "I could not find it."
@@ -71,3 +71,31 @@ def test_run_context_depth_finds_cutoff():
     # 500 & 1000-token prompts stay under 6000 chars (100% retrieval); 4000 tokens
     # (~16000 chars) collapses -> effective_90pct is the largest passing length.
     assert cd.effective_90pct == 1000
+
+
+def test_run_context_depth_leaves_room_for_the_passcode_and_thinking():
+    from llm_bench_local.batteries.context_depth import run_context_depth
+    from llm_bench_local.client import ChatResult
+
+    asked = []
+
+    class Client:
+        def chat(self, model, prompt, max_tokens=512, reasoning_effort=None):
+            asked.append((max_tokens, reasoning_effort))
+            return ChatResult(text="", finish_reason="length")
+
+    cd = run_context_depth(Client(), model="m", advertised=512, lengths=[512], depths=[0.5])
+    # The passcode alone is about 31 tokens, and a thinking model needs far more.
+    assert asked == [(2048, "none")]
+    # A reply cut off by our own limit says nothing about retrieval.
+    assert cd.effective_90pct is None
+    assert cd.scored_coverage == 0
+
+
+def test_prompt_does_not_read_as_a_request_for_a_secret():
+    from llm_bench_local.batteries.context_depth import build_haystack
+
+    # A model refused to repeat a "secret passcode for the vault" and scored 0.
+    prompt = build_haystack(512, 0.5).lower()
+    for word in ("secret", "passcode", "password", "vault"):
+        assert word not in prompt

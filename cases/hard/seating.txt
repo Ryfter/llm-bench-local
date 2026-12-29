@@ -1,0 +1,3 @@
+Seven people A, B, C, D, E, F, G stand in a single row. A and B are not next to each other. C is somewhere left of D. E is at neither end. How many different rows are possible?
+
+Reply with the number only.

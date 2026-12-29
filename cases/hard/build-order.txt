@@ -1,0 +1,7 @@
+Write `order(deps)`. `deps` maps a task name to the list of task names it needs. A name that only
+appears inside a list is a task with no needs. Return a list in which every task follows all its
+needs; whenever several tasks are ready, take the alphabetically smallest first. If there is a
+cycle, instead return ('cycle', names) where names is the sorted list of exactly those tasks that
+lie on some cycle (not the tasks that merely depend on one). A task needing itself is a cycle.
+
+Output only Python code.

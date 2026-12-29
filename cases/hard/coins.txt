@@ -1,0 +1,3 @@
+Using 5, 10, 25 and 50 cent coins (any number of each, including none), in how many ways can you make exactly 200 cents using a total number of coins that is divisible by 3? Order does not matter.
+
+Reply with the number only.

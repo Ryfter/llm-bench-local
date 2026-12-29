@@ -1,0 +1,3 @@
+Start with 27. Repeatedly: if the number is even halve it, otherwise triple it and add 1. Stop at 1. How many of the numbers produced after the start are greater than 100?
+
+Reply with the number only.

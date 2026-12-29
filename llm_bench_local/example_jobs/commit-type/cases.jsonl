@@ -1,0 +1,6 @@
+{"id": "ex-00", "input": "README.md | 4 +-\n-Instal with pip\n+Install with pip", "expect": "docs"}
+{"id": "ex-01", "input": "tests/test_dates.py | 9 +\n+def test_leap_year():", "expect": "test"}
+{"id": "ex-02", "input": "pyproject.toml | 2 +-\n-version = '1.0'\n+version = '1.1'", "expect": "chore"}
+{"id": "ex-03", "input": "app/export.py | 30 +\n+def export_csv(rows):\n+    'New: download as CSV'", "expect": "feat"}
+{"id": "ex-04", "input": "app/dates.py | 2 +-\n-if month > 12:\n+if month < 1 or month > 12:", "expect": "fix"}
+{"id": "ex-05", "input": "app/util.py | 40 ++--\n-# three copies of the loop\n+def _walk(items):", "expect": "refactor"}

@@ -1,0 +1,10 @@
+{"id": "ex-00", "input": "Looks great, do it.", "expect": "yes"}
+{"id": "ex-01", "input": "Hold off until Friday.", "expect": "no"}
+{"id": "ex-02", "input": "What does that cost?", "expect": "no"}
+{"id": "ex-03", "input": "Yes, merge them.", "expect": "yes"}
+{"id": "ex-04", "input": "I changed my password today.", "expect": "no"}
+{"id": "ex-05", "input": "Keep going.", "expect": "yes"}
+{"id": "ex-06", "input": "No, that is the wrong folder.", "expect": "no"}
+{"id": "ex-07", "input": "Start with the tests.", "expect": "yes"}
+{"id": "ex-08", "input": "Is it finished?", "expect": "no"}
+{"id": "ex-09", "input": "Approved.", "expect": "yes"}

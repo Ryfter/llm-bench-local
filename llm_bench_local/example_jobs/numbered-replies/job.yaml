@@ -1,0 +1,89 @@
+about: Which numbered items does the reply want explained?
+check: fields
+max_tokens: 80
+output_schema:
+  type: object
+  properties:
+    explain:
+      type: array
+      items:
+        type: string
+  required:
+  - explain
+  additionalProperties: false
+variants:
+  plain:
+    prompt: 'Which numbered items does the writer want explained further? JSON {"explain":["2"]}.
+
+
+      {INPUT}'
+  strict:
+    prompt: 'The writer is replying to a numbered list. List the numbers of the items they ask to have
+      explained or clarified. Items they decide, approve or give an instruction for are not included.
+
+      Reply with only JSON: {"explain":["..."]} with the numbers as strings, or {"explain":[]}.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  examples:
+    prompt: 'The writer is replying to a numbered list. List the numbers of the items they ask to have
+      explained or clarified. Items they decide, approve or give an instruction for are not included.
+
+      Reply with only JSON: {"explain":["..."]} with the numbers as strings, or {"explain":[]}.
+
+
+      Examples:
+
+      "1: yes. 2: what does that mean?" -> {"explain":["2"]}
+
+      "#4 do it. #5 skip." -> {"explain":[]}
+
+      "1: tell me more. 2: tell me more. 3: fine." -> {"explain":["1","2"]}
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  json:
+    prompt: 'The writer is replying to a numbered list. List the numbers of the items they ask to have
+      explained or clarified. Items they decide, approve or give an instruction for are not included.
+
+      Reply with only JSON: {"explain":["..."]} with the numbers as strings, or {"explain":[]}.
+
+
+      Reply as JSON.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    schema: true
+  think:
+    prompt: 'The writer is replying to a numbered list. List the numbers of the items they ask to have
+      explained or clarified. Items they decide, approve or give an instruction for are not included.
+
+      Reply with only JSON: {"explain":["..."]} with the numbers as strings, or {"explain":[]}.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    think: true

@@ -1,0 +1,52 @@
+capability: code-hard
+context_floor: 0
+max_tokens: 8192
+cases:
+  - id: locker-assign
+    prompt_file: cases/hard/locker-assign.txt
+    scoring: code-exec
+    tests_file: cases/hard/tests/locker-assign.py
+    timeout_s: 10
+    tier: T4
+  - id: priority-segments
+    prompt_file: cases/hard/priority-segments.txt
+    scoring: code-exec
+    tests_file: cases/hard/tests/priority-segments.py
+    timeout_s: 10
+    tier: T4
+  - id: odd-precedence
+    prompt_file: cases/hard/odd-precedence.txt
+    scoring: code-exec
+    tests_file: cases/hard/tests/odd-precedence.py
+    timeout_s: 10
+    tier: T4
+  - id: hold-ledger
+    prompt_file: cases/hard/hold-ledger.txt
+    scoring: code-exec
+    tests_file: cases/hard/tests/hold-ledger.py
+    timeout_s: 10
+    tier: T4
+  - id: caret-ranges
+    prompt_file: cases/hard/caret-ranges.txt
+    scoring: code-exec
+    tests_file: cases/hard/tests/caret-ranges.py
+    timeout_s: 10
+    tier: T4
+  - id: build-order
+    prompt_file: cases/hard/build-order.txt
+    scoring: code-exec
+    tests_file: cases/hard/tests/build-order.py
+    timeout_s: 10
+    tier: T4
+  - id: template-render
+    prompt_file: cases/hard/template-render.txt
+    scoring: code-exec
+    tests_file: cases/hard/tests/template-render.py
+    timeout_s: 10
+    tier: T4
+  - id: pinned-ttl-cache
+    prompt_file: cases/hard/pinned-ttl-cache.txt
+    scoring: code-exec
+    tests_file: cases/hard/tests/pinned-ttl-cache.py
+    timeout_s: 10
+    tier: T4

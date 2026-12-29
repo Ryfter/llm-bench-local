@@ -28,6 +28,23 @@ constrained prompt for small models. Theme `cooking`. See
 
 ---
 
+## Your own jobs
+
+The batteries compare models in general. A **job** is one small, checkable piece of *your* work,
+such as "is this reply a go-ahead?" or "which commit type is this change?". Generic examples ship in
+`llm_bench_local/example_jobs/`; your own cases go in `~/.llm-bench-local/personal/<job>/cases.jsonl`
+(one `{"id", "input", "expect"}` per line), outside any repository, and replace the examples.
+
+    llm-bench-local jobs bench --url http://localhost:1234 --machine pc --model <key>   # every prompt style, resumable
+    llm-bench-local jobs bench --engine ollama --url http://localhost:11434 --machine pc-ollama --model <tag>
+    llm-bench-local jobs verdicts     # pick on practice cases, judge on held-back ones
+    llm-bench-local jobs report       # private HTML report
+    llm-bench-local do go-ahead < message.txt
+
+`do` runs a job only if a local model passed at least 90% of 10 or more held-back cases (and beat
+always guessing the commonest answer). Otherwise it exits non-zero and the caller does the job.
+`jobs export-training` writes fine-tuning data from the practice cases only.
+
 ## About
 
 Local-model ecosystems move fast and the "best" model is rarely the biggest one.
@@ -249,6 +266,27 @@ inference against a box you are gaming on — mark it `busy: true` in config to 
 its cells. The frontier baseline never runs without `LLM_BENCH_LOCAL_FRONTIER_API_KEY` set.
 
 ---
+
+## Machine load
+
+A run can record what the inference box was doing: GPU and CPU temperature, fan speeds,
+video memory, RAM and GPU power. Tell each box how to sample itself in your private
+`targets.yaml`; the command prints CSV until it is stopped:
+
+```yaml
+boxes:
+  - id: box-b
+    hardware: "RTX 5090 desktop"
+    vram_gb: 32
+    telemetry_command: [ssh, <box-b-host>, "powershell -ExecutionPolicy Bypass -File telemetry.ps1 -Every 5 -Minutes 720"]
+```
+
+`run` and `depth` save the samples in the run folder and print the peaks for each model.
+For `jobs bench`, map the `--machine` label to the same kind of command in
+`~/.llm-bench-local/jobs/telemetry.json`. [`scripts/telemetry.ps1`](scripts/telemetry.ps1)
+is the sampler for Windows: copy it to the box. It reads the GPU through `nvidia-smi`.
+Fan speeds and CPU temperature come from Alienware's interface, need an administrator
+session, and stay empty on other hardware. A sampler that fails never stops a run.
 
 ## The scorecard contract
 

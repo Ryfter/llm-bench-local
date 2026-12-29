@@ -1,0 +1,129 @@
+about: Which AI tools does this message say to use or avoid?
+check: fields
+max_tokens: 120
+output_schema:
+  type: object
+  properties:
+    use: &id001
+      type: array
+      items:
+        type: string
+        enum:
+        - glm
+        - grok
+        - cursor
+        - codex
+        - gemini
+        - opus
+        - claude
+        - fable
+    avoid: *id001
+  required:
+  - use
+  - avoid
+  additionalProperties: false
+variants:
+  plain:
+    prompt: 'From this message, list which of glm, grok, cursor, codex, gemini, opus, claude, fable to
+      use and which to avoid, as JSON {"use":[],"avoid":[]}.
+
+
+      {INPUT}'
+  strict:
+    prompt: 'Extract tool preferences from the message.
+
+      Allowed names: glm, grok, cursor, codex, gemini, opus, claude, fable.
+
+      use = tools the writer asks to be used for work.
+
+      avoid = tools the writer says are unavailable, used up, too expensive, or to use sparingly.
+
+      A name only mentioned or asked about goes in neither list.
+
+      Reply with only JSON: {"use":[...],"avoid":[...]}
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  examples:
+    prompt: 'Extract tool preferences from the message.
+
+      Allowed names: glm, grok, cursor, codex, gemini, opus, claude, fable.
+
+      use = tools the writer asks to be used for work.
+
+      avoid = tools the writer says are unavailable, used up, too expensive, or to use sparingly.
+
+      A name only mentioned or asked about goes in neither list.
+
+      Reply with only JSON: {"use":[...],"avoid":[...]}
+
+
+      Examples:
+
+      "Let codex write it, we are nearly out of claude." -> {"use":["codex"],"avoid":["claude"]}
+
+      "Is grok still running?" -> {"use":[],"avoid":[]}
+
+      "Use GLM for the grunt work." -> {"use":["glm"],"avoid":[]}
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  json:
+    prompt: 'Extract tool preferences from the message.
+
+      Allowed names: glm, grok, cursor, codex, gemini, opus, claude, fable.
+
+      use = tools the writer asks to be used for work.
+
+      avoid = tools the writer says are unavailable, used up, too expensive, or to use sparingly.
+
+      A name only mentioned or asked about goes in neither list.
+
+      Reply with only JSON: {"use":[...],"avoid":[...]}
+
+
+      Reply as JSON.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    schema: true
+  think:
+    prompt: 'Extract tool preferences from the message.
+
+      Allowed names: glm, grok, cursor, codex, gemini, opus, claude, fable.
+
+      use = tools the writer asks to be used for work.
+
+      avoid = tools the writer says are unavailable, used up, too expensive, or to use sparingly.
+
+      A name only mentioned or asked about goes in neither list.
+
+      Reply with only JSON: {"use":[...],"avoid":[...]}
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    think: true

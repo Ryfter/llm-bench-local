@@ -1,0 +1,3 @@
+How many integers from 1 to 2000 leave remainder 3 when divided by 7, remainder 5 when divided by 11, and have an even digit sum?
+
+Reply with the number only.

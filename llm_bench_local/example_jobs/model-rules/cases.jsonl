@@ -1,0 +1,6 @@
+{"id": "ex-00", "input": "Have grok review it.", "expect": {"use": ["grok"], "avoid": []}}
+{"id": "ex-01", "input": "Do not use opus for this.", "expect": {"use": [], "avoid": ["opus"]}}
+{"id": "ex-02", "input": "Use codex and gemini.", "expect": {"use": ["codex", "gemini"], "avoid": []}}
+{"id": "ex-03", "input": "Cursor is out of credits, switch to grok.", "expect": {"use": ["grok"], "avoid": ["cursor"]}}
+{"id": "ex-04", "input": "Is claude down?", "expect": {"use": [], "avoid": []}}
+{"id": "ex-05", "input": "Save claude tokens, give bulk work to GLM.", "expect": {"use": ["glm"], "avoid": ["claude"]}}

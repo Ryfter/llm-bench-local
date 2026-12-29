@@ -1,0 +1,7 @@
+Write `best(versions, constraint)`. Versions are strings 'MAJOR.MINOR.PATCH'. A constraint is one
+or more space-separated terms that must ALL hold. Terms: '=X', 'X' (same as '='), '>=X', '<X',
+'~X' (>= X and same major and minor), '^X' (>= X and the left-most non-zero part of X unchanged:
+^1.2.3 keeps major 1; ^0.2.3 keeps 0.2; ^0.0.3 allows only 0.0.3). Versions compare numerically.
+Return the highest version that satisfies the constraint, or None.
+
+Output only Python code.

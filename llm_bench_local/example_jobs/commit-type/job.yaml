@@ -1,0 +1,109 @@
+about: Which commit type does this change need?
+check: choice
+choices: &id001
+- feat
+- fix
+- docs
+- test
+- refactor
+- chore
+max_tokens: 20
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      enum: *id001
+  required:
+  - answer
+  additionalProperties: false
+variants:
+  plain:
+    prompt: 'Which conventional commit type fits this change: feat, fix, docs, test, refactor or chore?
+
+
+      {INPUT}'
+  strict:
+    prompt: 'Pick the Conventional Commits type for this change.
+
+      feat = adds behaviour a user can see. fix = corrects wrong behaviour. docs = only documentation.
+      test = only tests. refactor = same behaviour, better code. chore = version numbers, dependencies,
+      config, housekeeping.
+
+      Reply with exactly one word.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  examples:
+    prompt: 'Pick the Conventional Commits type for this change.
+
+      feat = adds behaviour a user can see. fix = corrects wrong behaviour. docs = only documentation.
+      test = only tests. refactor = same behaviour, better code. chore = version numbers, dependencies,
+      config, housekeeping.
+
+      Reply with exactly one word.
+
+
+      Examples:
+
+      only README.md changed -> docs
+
+      only files under tests/ changed -> test
+
+      version bumped in a config file -> chore
+
+      a crash is now handled -> fix
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+  json:
+    prompt: 'Pick the Conventional Commits type for this change.
+
+      feat = adds behaviour a user can see. fix = corrects wrong behaviour. docs = only documentation.
+      test = only tests. refactor = same behaviour, better code. chore = version numbers, dependencies,
+      config, housekeeping.
+
+      Reply with exactly one word.
+
+
+      Reply as JSON.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    schema: true
+  think:
+    prompt: 'Pick the Conventional Commits type for this change.
+
+      feat = adds behaviour a user can see. fix = corrects wrong behaviour. docs = only documentation.
+      test = only tests. refactor = same behaviour, better code. chore = version numbers, dependencies,
+      config, housekeeping.
+
+      Reply with exactly one word.
+
+
+      Input:
+
+      <<<
+
+      {INPUT}
+
+      >>>'
+    think: true
