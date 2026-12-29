@@ -10,10 +10,13 @@ variants:
   strict:
     prompt: 'Rewrite this old image prompt as a plain description for a current image model.
 
-      Delete quality tags (masterpiece, best quality, 8k, trending on artstation, octane render), model
-      flags
+      Delete quality tags (masterpiece, best quality, 8k, trending on artstation, octane render, ultra
+      detailed),
 
-      and negative-prompt lists. Keep every subject, colour, style, place and light word exactly as written.
+      model flags and quality negatives such as bad anatomy. Say a real exclusion, such as no people,
+      as a
+
+      plain sentence. Keep every subject, colour, style, place and light word exactly as written.
 
       Describe subject, setting, lighting, camera or framing, and style in ordinary sentences.
 
@@ -30,10 +33,13 @@ variants:
   examples:
     prompt: 'Rewrite this old image prompt as a plain description for a current image model.
 
-      Delete quality tags (masterpiece, best quality, 8k, trending on artstation, octane render), model
-      flags
+      Delete quality tags (masterpiece, best quality, 8k, trending on artstation, octane render, ultra
+      detailed),
 
-      and negative-prompt lists. Keep every subject, colour, style, place and light word exactly as written.
+      model flags and quality negatives such as bad anatomy. Say a real exclusion, such as no people,
+      as a
+
+      plain sentence. Keep every subject, colour, style, place and light word exactly as written.
 
       Describe subject, setting, lighting, camera or framing, and style in ordinary sentences.
 

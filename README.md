@@ -44,7 +44,8 @@ such as "is this reply a go-ahead?" or "which commit type is this change?". Gene
 The `vault-*` examples cover a prompt library: labeling, splitting a dump, and rewriting old chat,
 NotebookLM and image prompts. The rewrite jobs use the `contains` check (words to keep and words to
 drop), so each case also carries a `reference`, a good answer the tests hold to that check. It shows
-that facts survived and filler went, not that the writing is good.
+that facts survived and filler went, not that the writing is good, so a `contains` job is rated
+`draft` at best and `do` needs `--allow-draft` for it.
 
 `do` runs a job only if a local model passed at least 90% of 10 or more held-back cases (and beat
 always guessing the commonest answer). Otherwise it exits non-zero and the caller does the job.

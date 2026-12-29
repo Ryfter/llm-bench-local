@@ -343,8 +343,11 @@ def verdicts(jobs: dict[str, Job], rows: Iterable[dict], urls: dict[str, str]) -
             continue
         (_, machine, model, variant), best = max(
             options, key=lambda kt: (_rate(kt[1]["practice"]), -kt[1]["latency"]))
+        verdict = decide(job, best["heldback"])
+        if job.check == "contains" and verdict == "local":
+            verdict = "draft"  # words being present does not show the answer is good
         out[job.name] = {
-            "verdict": decide(job, best["heldback"]), "model": model, "variant": variant,
+            "verdict": verdict, "model": model, "variant": variant,
             "machine": machine, "url": urls[machine], "heldback": best["heldback"],
             "practice": best["practice"], "latency_s": best["latency"],
             "guess_rate": round(guess_rate(job), 2), "options_tried": len(options),

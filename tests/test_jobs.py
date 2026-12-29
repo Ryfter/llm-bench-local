@@ -161,3 +161,12 @@ def test_split_examples_point_at_real_lines():
         starts = case.expect["starts"]
         assert starts == sorted(set(starts)) and 1 <= starts[0] and starts[-1] <= len(lines)
         assert all(lines[n - 1].split("|", 1)[1].strip() for n in starts), case.id
+
+
+def test_a_word_check_alone_never_earns_a_local_verdict():
+    job = _job(check="contains", choices=[],
+               cases=[{"id": f"c{i}", "input": "x", "expect": {"all": ["a"]}} for i in range(60)])
+    rows = [{"machine": "pc", "model": "m", "variant": "plain", "job": "yn", "case": c.id,
+             "fp": J.fingerprint(job, job.variants["plain"], c), "passed": True, "reply": "a",
+             "latency_s": 0.1} for c in job.cases]
+    assert J.verdicts({"yn": job}, rows, {"pc": "u"})["yn"]["verdict"] == "draft"
