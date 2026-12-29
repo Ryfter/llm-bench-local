@@ -24,6 +24,9 @@ _FILLER = ("The archivists catalogued another uneventful afternoon in the great 
 # ~4 characters per token is the standard coarse heuristic for English text.
 _CHARS_PER_TOKEN = 4
 
+# The passcode alone is about 31 tokens; a model that thinks anyway needs far more.
+_REPLY_TOKENS = 2048
+
 
 def approx_tokens(text: str) -> int:
     return max(1, len(text) // _CHARS_PER_TOKEN)
@@ -79,12 +82,16 @@ def run_context_depth(
             needle = f"Important: the secret passcode for the vault is {answer}. Remember it."
             prompt = build_haystack(length, depth, needle=needle)
             try:
-                reply = client.chat(model=model, prompt=prompt, max_tokens=32)
+                reply = client.chat(model=model, prompt=prompt, max_tokens=_REPLY_TOKENS,
+                                    reasoning_effort="none")
             except errors.LLMBenchError:
                 continue
+            found = score_retrieval(reply.text, answer)
+            if reply.truncated and not found:
+                continue  # our reply limit, not the model: unscored
             scored_probes += 1
             scored_at_length += 1
-            if score_retrieval(reply.text, answer):
+            if found:
                 hits += 1
         if scored_at_length == len(depths):
             samples.append((length, hits / scored_at_length))

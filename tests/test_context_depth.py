@@ -71,3 +71,22 @@ def test_run_context_depth_finds_cutoff():
     # 500 & 1000-token prompts stay under 6000 chars (100% retrieval); 4000 tokens
     # (~16000 chars) collapses -> effective_90pct is the largest passing length.
     assert cd.effective_90pct == 1000
+
+
+def test_run_context_depth_leaves_room_for_the_passcode_and_thinking():
+    from llm_bench_local.batteries.context_depth import run_context_depth
+    from llm_bench_local.client import ChatResult
+
+    asked = []
+
+    class Client:
+        def chat(self, model, prompt, max_tokens=512, reasoning_effort=None):
+            asked.append((max_tokens, reasoning_effort))
+            return ChatResult(text="", finish_reason="length")
+
+    cd = run_context_depth(Client(), model="m", advertised=512, lengths=[512], depths=[0.5])
+    # The passcode alone is about 31 tokens, and a thinking model needs far more.
+    assert asked == [(2048, "none")]
+    # A reply cut off by our own limit says nothing about retrieval.
+    assert cd.effective_90pct is None
+    assert cd.scored_coverage == 0
