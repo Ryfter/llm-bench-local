@@ -33,10 +33,11 @@ constrained prompt for small models. Theme `cooking`. See
 The batteries compare models in general. A **job** is one small, checkable piece of *your* work,
 such as "is this reply a go-ahead?" or "which commit type is this change?". Generic examples ship in
 `llm_bench_local/example_jobs/`; your own cases go in `~/.llm-bench-local/personal/<job>/cases.jsonl`
-(one `{"id", "input", "expect"}` per line), outside any repository, and replace the examples.
+(one `{"id", "input", "expect"}` per line, each `id` used once), outside any repository, and replace
+the examples.
 
-    llm-bench-local jobs bench --url http://localhost:1234 --machine pc --model <key>   # every prompt style, resumable
-    llm-bench-local jobs bench --engine ollama --url http://localhost:11434 --machine pc-ollama --model <tag>
+    llm-bench-local jobs bench --url http://127.0.0.1:1234 --machine pc --model <key>   # every prompt style, resumable
+    llm-bench-local jobs bench --engine ollama --url http://127.0.0.1:11434 --machine pc-ollama --model <tag>
     llm-bench-local jobs verdicts     # pick on practice cases, judge on held-back ones
     llm-bench-local jobs report       # private HTML report
     llm-bench-local do go-ahead < message.txt
@@ -45,7 +46,28 @@ The `vault-*` examples cover a prompt library: labeling, splitting a dump, and r
 NotebookLM and image prompts. The rewrite jobs use the `contains` check (words to keep and words to
 drop), so each case also carries a `reference`, a good answer the tests hold to that check. It shows
 that facts survived and filler went, not that the writing is good, so a `contains` job is rated
-`draft` at best and `do` needs `--allow-draft` for it.
+`draft` at best and `do` needs `--allow-draft` for it. A `contains` case may also list `whole` phrases,
+which must not be part of a longer word ("no people" is inside "piano people"). It still only sees
+that the words are there.
+
+Any job whose name starts with `vault-` is treated as private text:
+
+- `bench` and `do` use it only at a literal loopback address such as `http://127.0.0.1:1234` (not
+  `localhost`), and ignore proxy settings. A `bench` against another address leaves these jobs out,
+  or fails if you name one with `--job`.
+- Loopback is only this computer's port. Turn LM Link off and do not forward that port elsewhere.
+- An answer counts only if the server reports the job's `context`. Ollama takes its context from its
+  own settings, so set it there.
+- `do` needs the judged model loaded at that context. If the model was not loaded, the request is
+  sent to it and the reply is thrown away when the context turns out wrong.
+
+A `fields` reply must satisfy the job's `output_schema`, with the right JSON types. A `vault-*` reply
+must have exactly the expected keys; other jobs may add keys unless their schema forbids it.
+
+Scores are never added up across machines, addresses, engines, models, prompt styles or reported
+contexts, and only a run that answered every case is scored. Changing a job's prompt or cases puts
+its verdict out of date: `list` and `report` say so, and `do` refuses until you run `bench` and
+`verdicts` again. A verdict also follows the address it was measured at, not just the machine label.
 
 `do` runs a job only if a local model passed at least 90% of 10 or more held-back cases (and beat
 always guessing the commonest answer). Otherwise it exits non-zero and the caller does the job.

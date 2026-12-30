@@ -1,164 +1,127 @@
-about: Which kind of prompt is this, what subject, and which tool is it for?
+about: What kind of item is this, what does it ask for, what subject, and which tool is it for?
 check: fields
 max_tokens: 150
 output_schema:
   type: object
   properties:
-    modality:
+    kind:
       type: string
-      enum:
-      - text
-      - notebooklm
-      - image
-      - skill-bundle
+      enum: [prompt, skill]
+    intent:
+      type: string
+      enum: [text, analysis, study-guide, audio-overview, image-generation, video-generation, skill]
     domain:
       type: string
-      enum:
-      - education
-      - coding
-      - research
-      - writing
-      - creative
-      - personal
-      - ops
+      enum: [education, coding, research, writing, creative, personal, ops]
     targets:
       type: array
       items:
         type: string
-        enum:
-        - notebooklm
-        - chatgpt
-        - claude
-        - grok
-        - t3-code
-        - nano-banana
-        - flux
-        - midjourney
-        - perplexity
-        - claude-code
-        - any
-  required:
-  - modality
-  - domain
-  - targets
+        enum: [notebooklm, chatgpt, claude, claude-code, gemini, grok, perplexity, t3-code, nano-banana,
+          flux, gpt-image, leonardo, midjourney, sdxl]
+  required: [kind, intent, domain, targets]
   additionalProperties: false
 variants:
   plain:
-    prompt: 'Give this prompt a modality (text, notebooklm, image, skill-bundle), a domain (education,
-      coding, research, writing, creative, personal, ops) and a list of targets (notebooklm, chatgpt,
-      claude, grok, t3-code, nano-banana, flux, midjourney, perplexity, claude-code, any), as JSON.
-
-
-      {INPUT}'
-  strict:
-    prompt: 'Label this saved prompt.
-
-      modality: notebooklm = written for NotebookLM. image = asks an image generator for a picture.
-
-      skill-bundle = a skill folder or SKILL.md with its own scripts or reference files. text = any other
-      prompt.
-
-      domain: education = teaching or studying. coding = software. research = finding and weighing evidence.
-
-      writing = drafting or editing prose. creative = art, fiction, pictures. personal = home and life
-      admin.
-
-      ops = running servers, deploys and machines.
-
-      targets: only the tools the prompt names or plainly belongs to, from: notebooklm, chatgpt, claude,
-      grok,
-
-      t3-code, nano-banana, flux, midjourney, perplexity, claude-code. A NotebookLM prompt targets notebooklm.
-      --ar or --v flags mean
-
-      midjourney. If no tool is named or implied, use ["any"].
-
-      Reply with only JSON: {"modality":"...","domain":"...","targets":["..."]}
-
-
-      Input:
-
-      <<<
+    prompt: |-
+      Give this saved item a kind (prompt, skill), an intent (text, analysis, study-guide, audio-overview,
+      image-generation, video-generation, skill), a domain (education, coding, research, writing, creative,
+      personal, ops) and a list of targets (notebooklm, chatgpt, claude, claude-code, gemini, grok, perplexity,
+      t3-code, nano-banana, flux, gpt-image, leonardo, midjourney, sdxl; empty if none), as JSON.
 
       {INPUT}
+  strict:
+    prompt: |-
+      Label this saved item.
 
-      >>>'
-  examples:
-    prompt: 'Label this saved prompt.
+      kind: skill = a skill folder or SKILL.md bundle with its own scripts or reference files. prompt = anything
+      else, including a request to write a SKILL.md as plain text.
 
-      modality: notebooklm = written for NotebookLM. image = asks an image generator for a picture.
-
-      skill-bundle = a skill folder or SKILL.md with its own scripts or reference files. text = any other
-      prompt.
+      intent, by what comes back: skill = only when kind is skill. image-generation = a picture. video-generation =
+      a video clip. audio-overview = a podcast or spoken overview. study-guide = a study guide, quiz or flashcards.
+      analysis = judging, comparing, reviewing or diagnosing existing material or evidence. text = any other
+      writing, code, plan or action.
 
       domain: education = teaching or studying. coding = software. research = finding and weighing evidence.
-
-      writing = drafting or editing prose. creative = art, fiction, pictures. personal = home and life
-      admin.
-
+      writing = drafting or editing prose. creative = art, fiction, pictures, video. personal = home and life admin.
       ops = running servers, deploys and machines.
 
-      targets: only the tools the prompt names or plainly belongs to, from: notebooklm, chatgpt, claude,
-      grok,
+      targets: only the tools the item names or plainly belongs to, from: notebooklm, chatgpt, claude, claude-code,
+      gemini, grok, perplexity, t3-code, nano-banana, flux, gpt-image, leonardo, midjourney, sdxl. A NotebookLM
+      prompt targets notebooklm. --ar or --v flags mean midjourney. Claude Code is claude-code, not claude.
+      List every one that applies. Leave out any tool not in this list, even if the item names it. If no listed
+      tool is named or implied, use [].
 
-      t3-code, nano-banana, flux, midjourney, perplexity, claude-code. A NotebookLM prompt targets notebooklm.
-      --ar or --v flags mean
+      Reply with only JSON: {"kind":"...","intent":"...","domain":"...","targets":["..."]}
 
-      midjourney. If no tool is named or implied, use ["any"].
+      Input:
+      <<<
+      {INPUT}
+      >>>
+  examples:
+    prompt: |-
+      Label this saved item.
 
-      Reply with only JSON: {"modality":"...","domain":"...","targets":["..."]}
+      kind: skill = a skill folder or SKILL.md bundle with its own scripts or reference files. prompt = anything
+      else, including a request to write a SKILL.md as plain text.
 
+      intent, by what comes back: skill = only when kind is skill. image-generation = a picture. video-generation =
+      a video clip. audio-overview = a podcast or spoken overview. study-guide = a study guide, quiz or flashcards.
+      analysis = judging, comparing, reviewing or diagnosing existing material or evidence. text = any other
+      writing, code, plan or action.
+
+      domain: education = teaching or studying. coding = software. research = finding and weighing evidence.
+      writing = drafting or editing prose. creative = art, fiction, pictures, video. personal = home and life admin.
+      ops = running servers, deploys and machines.
+
+      targets: only the tools the item names or plainly belongs to, from: notebooklm, chatgpt, claude, claude-code,
+      gemini, grok, perplexity, t3-code, nano-banana, flux, gpt-image, leonardo, midjourney, sdxl. A NotebookLM
+      prompt targets notebooklm. --ar or --v flags mean midjourney. Claude Code is claude-code, not claude.
+      List every one that applies. Leave out any tool not in this list, even if the item names it. If no listed
+      tool is named or implied, use [].
+
+      Reply with only JSON: {"kind":"...","intent":"...","domain":"...","targets":["..."]}
 
       Examples:
-
-      "Review this pull request for bugs." -> {"modality":"text","domain":"coding","targets":["any"]}
-
-      "a red barn at dusk --ar 3:2 --v 5" -> {"modality":"image","domain":"creative","targets":["midjourney"]}
-
-      "Make an Audio Overview on chapter 2 for my class." -> {"modality":"notebooklm","domain":"education","targets":["notebooklm"]}
-
+      "Review this pull request for bugs." -> {"kind":"prompt","intent":"analysis","domain":"coding","targets":[]}
+      "a red barn at dusk --ar 3:2 --v 5" -> {"kind":"prompt","intent":"image-generation","domain":"creative","targets":["midjourney"]}
+      "Make an Audio Overview on chapter 2 for my class." -> {"kind":"prompt","intent":"audio-overview","domain":"education","targets":["notebooklm"]}
+      "Ask ChatGPT or Grok to proofread my bio." -> {"kind":"prompt","intent":"text","domain":"writing","targets":["chatgpt","grok"]}
+      "Devin, upgrade our test runner." -> {"kind":"prompt","intent":"text","domain":"coding","targets":[]}
+      "SKILL.md: tidy-branches, with scripts/prune.sh." -> {"kind":"skill","intent":"skill","domain":"coding","targets":[]}
 
       Input:
-
       <<<
-
       {INPUT}
-
-      >>>'
+      >>>
   json:
-    prompt: 'Label this saved prompt.
+    prompt: |-
+      Label this saved item.
 
-      modality: notebooklm = written for NotebookLM. image = asks an image generator for a picture.
+      kind: skill = a skill folder or SKILL.md bundle with its own scripts or reference files. prompt = anything
+      else, including a request to write a SKILL.md as plain text.
 
-      skill-bundle = a skill folder or SKILL.md with its own scripts or reference files. text = any other
-      prompt.
+      intent, by what comes back: skill = only when kind is skill. image-generation = a picture. video-generation =
+      a video clip. audio-overview = a podcast or spoken overview. study-guide = a study guide, quiz or flashcards.
+      analysis = judging, comparing, reviewing or diagnosing existing material or evidence. text = any other
+      writing, code, plan or action.
 
       domain: education = teaching or studying. coding = software. research = finding and weighing evidence.
-
-      writing = drafting or editing prose. creative = art, fiction, pictures. personal = home and life
-      admin.
-
+      writing = drafting or editing prose. creative = art, fiction, pictures, video. personal = home and life admin.
       ops = running servers, deploys and machines.
 
-      targets: only the tools the prompt names or plainly belongs to, from: notebooklm, chatgpt, claude,
-      grok,
+      targets: only the tools the item names or plainly belongs to, from: notebooklm, chatgpt, claude, claude-code,
+      gemini, grok, perplexity, t3-code, nano-banana, flux, gpt-image, leonardo, midjourney, sdxl. A NotebookLM
+      prompt targets notebooklm. --ar or --v flags mean midjourney. Claude Code is claude-code, not claude.
+      List every one that applies. Leave out any tool not in this list, even if the item names it. If no listed
+      tool is named or implied, use [].
 
-      t3-code, nano-banana, flux, midjourney, perplexity, claude-code. A NotebookLM prompt targets notebooklm.
-      --ar or --v flags mean
-
-      midjourney. If no tool is named or implied, use ["any"].
-
-      Reply with only JSON: {"modality":"...","domain":"...","targets":["..."]}
-
+      Reply with only JSON: {"kind":"...","intent":"...","domain":"...","targets":["..."]}
 
       Reply as JSON.
 
-
       Input:
-
       <<<
-
       {INPUT}
-
-      >>>'
+      >>>
     schema: true

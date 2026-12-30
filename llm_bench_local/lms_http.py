@@ -22,6 +22,19 @@ def loaded(client: OpenAIClient) -> list[str]:
             if instance.get("id")]
 
 
+def context(client: OpenAIClient, instance_id: str) -> int | None:
+    """The context a loaded model really has, by instance id or model key; None if unknown."""
+    try:
+        payload = client.get_json("/api/v1/models")
+    except errors.LLMBenchError:
+        return None
+    found = {(instance.get("config") or {}).get("context_length")
+             for model in payload.get("models") or []
+             for instance in model.get("loaded_instances") or []
+             if instance_id in (instance.get("id"), model.get("key"))}
+    return found.pop() if len(found) == 1 else None
+
+
 def load(client: OpenAIClient, model: str, *, context: int) -> str | None:
     """The new instance id, or None if the model did not load."""
     try:

@@ -47,15 +47,19 @@ class OpenAIClient:
         # Sent with every chat that does not name its own; None leaves the
         # server's default (a reasoning model thinks as much as it likes).
         reasoning_effort: str | None = None,
+        # False ignores proxy settings in the environment and the system.
+        trust_env: bool = True,
     ) -> None:
         self.base_url = base_url.rstrip("/")
+        self.trust_env = trust_env
         key = api_key.strip() if isinstance(api_key, str) else api_key
         self._reasoning_effort = reasoning_effort
         if require_key and not key:
             raise errors.LLMBenchError("a nonblank API key is required")
         headers = {"Authorization": f"Bearer {key}"} if key else {}
         self._http = httpx.Client(
-            base_url=self.base_url, headers=headers, timeout=timeout, transport=transport
+            base_url=self.base_url, headers=headers, timeout=timeout, transport=transport,
+            trust_env=trust_env
         )
 
     def chat(self, model: str, prompt: str, max_tokens: int = 512,

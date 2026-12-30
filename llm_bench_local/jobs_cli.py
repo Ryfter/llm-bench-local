@@ -68,7 +68,12 @@ def list_jobs() -> None:
     verdicts = _json(_data() / "verdicts.json")
     for name, job in sorted(_jobs().items()):
         v = verdicts.get(name)
-        tail = f"{v['verdict']}  {v['model']} [{v['variant']}]" if v else "not judged yet"
+        if not v:
+            tail = "not judged yet"
+        elif not J.is_current(job, v):
+            tail = "out of date; bench it again"
+        else:
+            tail = f"{v['verdict']}  {v['model']} [{v['variant']}]"
         count = str(len(job.cases)).rjust(3)
         typer.echo(f"{name.ljust(24)} {count} cases  {tail}")
 
@@ -87,8 +92,16 @@ def bench(
     if engine not in J.ENGINES:
         raise typer.BadParameter(f"engine must be one of {', '.join(J.ENGINES)}")
     chosen = {n: j for n, j in _jobs().items() if not job or n in job}
+    private = [n for n in chosen if J.local_only(n)]
+    if private and not J.is_loopback(url):
+        if any(J.local_only(n) for n in job):
+            raise typer.BadParameter("vault jobs need a literal loopback --url, "
+                                     "e.g. http://127.0.0.1:1234")
+        typer.echo(f"{machine}: leaving out the vault jobs; they only run on this machine", err=True)
+        chosen = {n: j for n, j in chosen.items() if n not in private}
+        private = []
     # Small jobs answer in seconds; a silent three minutes is a lost request.
-    client = OpenAIClient(url, timeout=180.0)
+    client = OpenAIClient(url, timeout=180.0, trust_env=not private)
     if not client.ping():
         typer.echo(f"{machine}: no server answering", err=True)
         raise typer.Exit(UNREACHABLE)
@@ -161,13 +174,28 @@ def do(
     if variant is None or J.prompt_hash(spec, variant) != v["prompt_hash"]:
         refuse(NOT_PROVEN, "the prompt changed since it was judged; bench it again")
         return
+    if v.get("cases_hash") != J.cases_hash(spec):
+        refuse(NOT_PROVEN, "the cases changed since it was judged; bench it again")
     text = file.read_text(encoding="utf-8") if file else sys.stdin.read()
-    client = OpenAIClient(v["url"], timeout=180.0)
+    private = J.local_only(job)
+    if private and not J.is_loopback(v["url"]):
+        refuse(NOT_PROVEN, "judged away from this machine; bench it on a loopback address")
+    client = OpenAIClient(v["url"], timeout=180.0, trust_env=not private)
+    server = J.ENGINES[v.get("engine", "lmstudio")]
+
+    def context_matches(unknown_ok: bool) -> None:
+        got = server.context(client, v["model"]) if private else None
+        if private and got != v.get("context") and not (unknown_ok and got is None):
+            refuse(NOT_PROVEN, f"judged at context {v.get('context')}; load {v['model']} "
+                               f"with that context (the server says {got})")
+
+    context_matches(unknown_ok=True)  # nothing is sent to a model loaded the wrong way
     try:
         reply = J.ask(client, spec, variant, v["model"], text)
     except errors.LLMBenchError as exc:
         refuse(UNREACHABLE, str(exc))
         return
+    context_matches(unknown_ok=False)  # the request itself may have loaded the model
     answer = None if reply.truncated else J.usable(spec, reply.text)
     persist.append_jsonl(_data() / "calls.jsonl", {
         "job": job, "model": v["model"], "machine": v["machine"], "ok": answer is not None,

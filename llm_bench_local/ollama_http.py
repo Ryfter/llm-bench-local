@@ -13,6 +13,17 @@ def loaded(client: OpenAIClient) -> list[str]:
     return [m["name"] for m in payload.get("models") or [] if m.get("name")]
 
 
+def context(client: OpenAIClient, instance_id: str) -> int | None:
+    """The context a loaded model really has; None if the server does not say."""
+    try:
+        payload = client.get_json("/api/ps")
+    except errors.LLMBenchError:
+        return None
+    names = (instance_id, f"{instance_id}:latest")
+    return next((m.get("context_length") for m in payload.get("models") or []
+                 if m.get("name") in names), None)
+
+
 def load(client: OpenAIClient, model: str, *, context: int) -> str | None:
     """Ollama takes its context from the model or server settings, not from here."""
     try:

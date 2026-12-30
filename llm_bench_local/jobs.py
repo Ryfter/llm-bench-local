@@ -11,7 +11,9 @@ Only a job that passes there is handed to the local model by `do`.
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import json
+import re
 import subprocess
 import time
 from collections import Counter
@@ -19,8 +21,10 @@ from collections.abc import Callable, Iterable
 from datetime import UTC, datetime
 from pathlib import Path
 from statistics import median
-from typing import Any, Literal
+from typing import Any, Literal, NamedTuple
+from urllib.parse import urlsplit
 
+import jsonschema
 import yaml
 from pydantic import BaseModel, Field
 
@@ -29,6 +33,15 @@ from llm_bench_local.client import OpenAIClient
 from llm_bench_local.scoring import _extract_json, _strip_fences
 
 INPUT = "{INPUT}"
+# Bump when the scoring rules change: old answers are run again and old verdicts lapse.
+SCORER = 3
+# Jobs named like this hold private text: they only ever talk to this machine.
+LOCAL_ONLY = "vault-"
+# jsonschema calls 1.0 an integer; the programs reading a reply do not.
+_Validator = jsonschema.validators.extend(
+    jsonschema.Draft202012Validator,
+    type_checker=jsonschema.Draft202012Validator.TYPE_CHECKER.redefine(
+        "integer", lambda _, value: type(value) is int))
 LOCAL_BAR = 0.9
 DRAFT_BAR = 0.6
 MIN_HELDBACK = 10
@@ -36,6 +49,22 @@ MIN_HELDBACK = 10
 ENGINES = {"lmstudio": lms_http, "ollama": ollama_http}
 # A choice job must also beat always answering the commonest label by this much.
 GUESS_MARGIN = 0.1
+
+
+def local_only(name: str) -> bool:
+    return name.startswith(LOCAL_ONLY)
+
+
+def is_loopback(url: str) -> bool:
+    """A literal loopback address over http. Names, even `localhost`, can be pointed elsewhere."""
+    try:
+        parts = urlsplit(url)
+        _ = parts.port  # raises on a bad port
+        return (parts.scheme == "http" and parts.username is None and parts.password is None
+                and parts.path in ("", "/") and not parts.query and not parts.fragment
+                and ipaddress.ip_address(parts.hostname or "").is_loopback)
+    except ValueError:
+        return False
 
 
 class Variant(BaseModel):
@@ -84,8 +113,10 @@ def load_jobs(dirs: Iterable[Path]) -> dict[str, Job]:
                 jobs[folder.name] = job
             found = folder / "cases.jsonl"
             if found.is_file() and folder.name in jobs:
-                jobs[folder.name].cases = [Case.model_validate(row)
-                                           for row in persist.read_jsonl_objects(found)]
+                cases = [Case.model_validate(row) for row in persist.read_jsonl_objects(found)]
+                if twice := sorted(i for i, n in Counter(c.id for c in cases).items() if n > 1):
+                    raise errors.LLMBenchError(f"{folder.name}: case id used twice: {twice[0]}")
+                jobs[folder.name].cases = cases
     for job in jobs.values():
         for name, variant in job.variants.items():
             if variant.prompt.count(INPUT) != 1:
@@ -106,6 +137,31 @@ def _same(got: object, want: object) -> bool:
     return _norm(got) == _norm(want)
 
 
+def _typed(got: object, want: object) -> bool:
+    """Same JSON types all the way down, so "1" is not 1. Values are `_same`'s business."""
+    if isinstance(want, dict):
+        return (isinstance(got, dict) and got.keys() == want.keys()
+                and all(_typed(got[k], v) for k, v in want.items()))
+    if isinstance(want, list):
+        return isinstance(got, list) and all(any(type(g) is type(w) for w in want) for g in got)
+    return type(got) is type(want)
+
+
+def conforms(job: Job, got: object) -> bool:
+    """A `fields` reply has the job's shape: no missing, extra or wrongly typed field."""
+    if not isinstance(got, dict) or not got:
+        return False
+    return job.output_schema is None or _Validator(job.output_schema).is_valid(got)
+
+
+def _matches(job: Job, got: dict, expect: dict) -> bool:
+    """A private job wants exactly the expected fields. Others may add more, if the schema lets
+    them (`conforms` has already refused them if not)."""
+    if local_only(job.name) and got.keys() != expect.keys():
+        return False
+    return all(k in got and _typed(got[k], v) and _same(got[k], v) for k, v in expect.items())
+
+
 def passes(job: Job, output: str, expect: Any) -> bool:
     if job.check in ("choice", "exact"):
         return _same(_answer(job, output), expect)
@@ -114,9 +170,12 @@ def passes(job: Job, output: str, expect: Any) -> bool:
             got = _extract_json(output)
         except ValueError:
             return False
-        return isinstance(got, dict) and all(
-            k in got and _same(got[k], v) for k, v in expect.items())
+        return isinstance(got, dict) and conforms(job, got) and _matches(job, got, expect)
     text = output.casefold()
+    # `whole` is for phrases where a substring lies: "no people" is inside "piano people".
+    if not all(re.search(rf"(?<!\w){re.escape(w.casefold())}(?![\w-])", text)
+               for w in expect.get("whole", [])):
+        return False
     return (all(w.casefold() in text for w in expect.get("all", []))
             and not any(w.casefold() in text for w in expect.get("none", [])))
 
@@ -147,7 +206,7 @@ def usable(job: Job, output: str) -> str | None:
             got = _extract_json(output)
         except ValueError:
             return None
-        return json.dumps(got) if isinstance(got, dict) else None
+        return json.dumps(got) if conforms(job, got) else None
     return _strip_fences(output) or None
 
 
@@ -178,21 +237,31 @@ def is_heldback(case_id: str) -> bool:
 
 def fingerprint(job: Job, variant: Variant, case: Case) -> str:
     blob = json.dumps([variant.prompt, variant.schema_, variant.think, case.input,
-                       case.expect, job.check, job.max_tokens], sort_keys=True)
+                       case.expect, job.check, job.max_tokens, job.output_schema, job.context, SCORER],
+                      sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 
 def prompt_hash(job: Job, variant: Variant) -> str:
     """Changes whenever the wording or the format rules do, which voids a verdict."""
     blob = json.dumps([variant.prompt, variant.schema_, variant.think, job.output_schema,
-                       job.choices, job.check, job.max_tokens], sort_keys=True)
+                       job.choices, job.check, job.max_tokens, job.context, SCORER],
+                      sort_keys=True)
+    return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+def cases_hash(job: Job) -> str:
+    """Changes when a case is added, removed or edited, which voids a verdict."""
+    blob = json.dumps(sorted([c.id, c.input, c.expect] for c in job.cases), sort_keys=True)
     return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
 
 def done_keys(results: Path) -> set[tuple]:
+    """What has been answered; the last item is the context the server reported."""
     if not results.is_file():
         return set()
-    return {(r["machine"], r["model"], r["variant"], r["job"], r["case"], r["fp"])
+    return {(r["machine"], r.get("url"), r.get("engine"), r["model"], r["variant"], r["job"],
+             r["case"], r["fp"], r.get("effective_context"))
             for r in persist.read_jsonl_objects(results) if not r.get("error")}
 
 
@@ -220,15 +289,30 @@ def bench(jobs: dict[str, Job], models: list[str], *, client: OpenAIClient, mach
         return deadline is not None and time.time() > deadline
 
     server = ENGINES[engine]
+    url = str(getattr(client, "base_url", "")).rstrip("/")
+    private = [n for n in jobs if local_only(n)]
+    if private and (not is_loopback(url) or getattr(client, "trust_env", False)):
+        raise errors.LLMBenchError(
+            f"{private[0]} only runs on a literal loopback address, with proxies off")
     done = done_keys(results)
+    # What was answered, per reported context: halves from two contexts make no run.
+    covered: dict[int | None, set[tuple]] = {}
+    for *key, reported in done:
+        covered.setdefault(reported, set()).add(tuple(key))
     count = 0
-    for model in models:
-        todo = [(job, vname, variant, case)
-                for job in jobs.values() for vname, variant in job.variants.items()
-                for case in job.cases
-                if (machine, model, vname, job.name, case.id,
-                    fingerprint(job, variant, case)) not in done]
-        if not todo:
+    # One load per context size, so a job's context never depends on which others were chosen.
+    for model, context in [(m, c) for m in models
+                           for c in sorted({j.context for j in jobs.values()})]:
+        batch = [((machine, url, engine, model, vname, job.name, case.id,
+                   fingerprint(job, variant, case)), (job, vname, variant, case))
+                 for job in jobs.values() if job.context == context
+                 for vname, variant in job.variants.items()
+                 for case in job.cases]
+        keys = {key for key, _ in batch}
+        private_batch = any(local_only(job.name) for _, (job, *_) in batch)
+        # Skip the load only if one context that counts already holds every answer.
+        if any(keys <= found for reported, found in covered.items()
+               if not private_batch or reported == context):
             continue
         if not gate_open(gate, wait_s, late):
             break
@@ -238,11 +322,21 @@ def bench(jobs: dict[str, Job], models: list[str], *, client: OpenAIClient, mach
         if late():
             break
         started = time.perf_counter()
-        instance = server.load(client, model, context=max(j.context for j in jobs.values()))
+        instance = server.load(client, model, context=context)
         if instance is None:
             log(f"{machine}: {model} did not load")
             persist.append_jsonl(results.with_name("load-failures.jsonl"),
                                  {"machine": machine, "model": model, "at": _now()})
+            continue
+        effective = server.context(client, instance)
+        # Answers taken at another reported context belong to another run: take them again.
+        todo = [work for key, work in batch if (*key, effective) not in done]
+        if effective != context and private_batch:
+            log(f"{machine}: {model} loaded with context {effective}, not {context}; skipping it")
+            persist.append_jsonl(results.with_name("load-failures.jsonl"),
+                                 {"machine": machine, "model": model, "at": _now(),
+                                  "context": context, "effective_context": effective})
+            server.unload(client, instance)
             continue
         load_s = round(time.perf_counter() - started, 1)
         log(f"{machine}: {model} loaded in {load_s}s, {len(todo)} answers to get")
@@ -254,6 +348,8 @@ def bench(jobs: dict[str, Job], models: list[str], *, client: OpenAIClient, mach
                 row: dict[str, Any] = {
                     "machine": machine, "model": model, "variant": vname, "job": job.name,
                     "case": case.id, "fp": fingerprint(job, variant, case), "load_s": load_s,
+                    "url": url, "engine": engine, "context": context,
+                    "effective_context": effective,
                     "at": _now()}
                 try:
                     reply = ask(client, job, variant, instance, case.input)
@@ -281,18 +377,34 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def tally(jobs: dict[str, Job], rows: Iterable[dict]) -> dict[tuple, dict]:
-    """(job, machine, model, variant) -> practice and held-back scores, current cases only."""
+class Run(NamedTuple):
+    """What one score is about. Answers that differ in any of these are never added up."""
+    job: str
+    machine: str
+    model: str
+    variant: str
+    url: str
+    engine: str
+    context: int | None  # as the server reported it
+
+
+def tally(jobs: dict[str, Job], rows: Iterable[dict]) -> dict[Run, dict]:
+    """Practice and held-back scores per run. Only answers to the current cases count."""
     current = {(j.name, v, c.id): fingerprint(j, variant, c)
                for j in jobs.values() for v, variant in j.variants.items() for c in j.cases}
-    latest: dict[tuple, dict] = {}
+    latest: dict[tuple[Run, str], dict] = {}
     for r in rows:
-        key = (r["job"], r["variant"], r["case"])
-        if not r.get("error") and current.get(key) == r["fp"]:
-            latest[(r["machine"], r["model"], *key)] = r
-    out: dict[tuple, dict] = {}
-    for (machine, model, job, variant, case), r in latest.items():
-        t = out.setdefault((job, machine, model, variant), {
+        if r.get("error") or current.get((r["job"], r["variant"], r["case"])) != r["fp"]:
+            continue
+        run = Run(r["job"], r["machine"], r["model"], r["variant"], r.get("url", ""),
+                  r.get("engine", "lmstudio"), r.get("effective_context"))
+        if local_only(run.job) and not (is_loopback(run.url)
+                                        and run.context == jobs[run.job].context):
+            continue
+        latest[(run, r["case"])] = r
+    out: dict[Run, dict] = {}
+    for (run, case), r in latest.items():
+        t = out.setdefault(run, {
             "practice": [0, 0], "heldback": [0, 0], "latency": [], "truncated": 0, "failed": []})
         side = t["heldback" if is_heldback(case) else "practice"]
         side[0] += bool(r["passed"])
@@ -304,6 +416,21 @@ def tally(jobs: dict[str, Job], rows: Iterable[dict]) -> dict[tuple, dict]:
     for t in out.values():
         t["latency"] = round(median(t["latency"]), 3)
     return out
+
+
+def finished(jobs: dict[str, Job], table: dict[Run, dict]) -> dict[Run, dict]:
+    """The runs that answered every case. A half-run one is not comparable."""
+    return {run: t for run, t in table.items()
+            if t["practice"][1] + t["heldback"][1] == len(jobs[run.job].cases)}
+
+
+def is_current(job: Job | None, verdict: dict) -> bool:
+    """Whether a saved verdict still speaks for this job's prompt and cases."""
+    if job is None:
+        return False
+    variant = job.variants.get(verdict.get("variant", ""))
+    return (variant is not None and verdict.get("prompt_hash") == prompt_hash(job, variant)
+            and verdict.get("cases_hash") == cases_hash(job))
 
 
 def guess_rate(job: Job) -> float:
@@ -332,17 +459,18 @@ def verdicts(jobs: dict[str, Job], rows: Iterable[dict], urls: dict[str, str]) -
 
     Only machines with a URL in `urls` can win, since `do` must be able to reach them.
     """
-    table = tally(jobs, rows)
+    urls = {m: u.rstrip("/") for m, u in urls.items()}
+    # Answers count only for the address they came from.
+    table = {run: t for run, t in finished(jobs, tally(jobs, rows)).items()
+             if run.url and run.url == urls.get(run.machine)}
     out: dict[str, dict] = {}
     for job in jobs.values():
-        # A half-run combination is not comparable with a finished one.
-        options = [(k, t) for k, t in table.items()
-                   if k[0] == job.name and k[1] in urls
-                   and t["practice"][1] + t["heldback"][1] == len(job.cases)]
+        options = [(run, t) for run, t in table.items() if run.job == job.name]
         if not options:
             continue
-        (_, machine, model, variant), best = max(
+        run, best = max(
             options, key=lambda kt: (_rate(kt[1]["practice"]), -kt[1]["latency"]))
+        machine, model, variant = run.machine, run.model, run.variant
         verdict = decide(job, best["heldback"])
         if job.check == "contains" and verdict == "local":
             verdict = "draft"  # words being present does not show the answer is good
@@ -352,6 +480,8 @@ def verdicts(jobs: dict[str, Job], rows: Iterable[dict], urls: dict[str, str]) -
             "practice": best["practice"], "latency_s": best["latency"],
             "guess_rate": round(guess_rate(job), 2), "options_tried": len(options),
             "prompt_hash": prompt_hash(job, job.variants[variant]),
+            "cases_hash": cases_hash(job),
+            "context": job.context, "effective_context": run.context, "engine": run.engine,
             "date": _now()[:10]}
     return out
 

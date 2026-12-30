@@ -4,7 +4,20 @@
 
 ### Added
 - **Prompt-library jobs.** `vault-facets`, `vault-split`, `vault-mod-text`, `vault-mod-notebooklm`
-  and `vault-mod-image` ship with made-up starter cases.
+  and `vault-mod-image` ship with made-up cases, at least 10 of them held back for each job.
+  `vault-facets` labels `kind`, `intent`, `domain` and `targets`. Held-back split cases share no
+  text with the practice ones.
+- **`contains` cases** take an optional `whole` list of phrases matched on word boundaries.
+
+### Changed
+- **After upgrading, run `jobs bench` and `jobs verdicts` again.** Every saved answer is retaken
+  once and every saved verdict is out of date. Old result rows stay in the file and are ignored.
+- **`vault-*` jobs stay on this computer:** literal loopback address only, proxy settings ignored,
+  and answers count only at the context the server reports. `do` checks that context too.
+- **`fields` jobs** check the reply against `output_schema` and its JSON types. `vault-*` jobs
+  want exactly the expected keys; other jobs may still add keys their schema allows.
+- **`bench` loads a model once per job context**, instead of using the largest among the chosen jobs.
+- A case id used twice in one `cases.jsonl` is now an error.
 - **Honest measurement.** Every finished case is saved to the run's private `cases.jsonl` the
   moment it finishes, with the model's reply, token counts and timing, and `--resume` continues
   at the next case instead of the next cell. A cut-off reply is asked once more with twice the
@@ -15,6 +28,11 @@
   unless you add `--force`. `release` takes an optional run id.
 
 ### Fixed
+- **Job scores** no longer mix engines, addresses or reported contexts, and a resume takes the
+  missing answers again when no single context holds them all.
+- **`do`** no longer returns `{}` or a reply outside the job's shape, or follows a verdict after
+  the cases changed.
+- **The jobs report** no longer crashes on an out-of-date verdict.
 - **`status` showed idle while another run was going.** Each run now has its own marker in the
   private run root, so `status`, `release` and the lamp see every run, whichever folder it was
   started from. Markers written by older versions are not read.

@@ -36,13 +36,26 @@ def _table(head: list[str], body: list[str]) -> str:
 
 def render(jobs: dict[str, J.Job], rows: list[dict], verdicts: dict[str, dict],
            calls: list[dict], notes: str = "") -> str:
-    table = J.tally(jobs, rows)
-    # Finished (model, variant, job) combinations only, so averages compare like with like.
-    full = {k: t for k, t in table.items()
-            if t["practice"][1] + t["heldback"][1] == len(jobs[k[0]].cases)}
-    share = {k: _pct([t["practice"][0] + t["heldback"][0], len(jobs[k[0]].cases)])
+    # Finished runs only, grouped as the verdicts are, so averages compare like with like.
+    full = J.finished(jobs, J.tally(jobs, rows))
+    share = {k: _pct([t["practice"][0] + t["heldback"][0], len(jobs[k.job].cases)])
              for k, t in full.items()}
-    counts = {v: sum(x["verdict"] == v for x in verdicts.values()) for v in _ICON}
+    # A verdict is shown only while the answers it was made from are still current.
+    live: dict[str, J.Run] = {}
+    for name, v in verdicts.items():
+        if J.is_current(jobs.get(name), v):
+            run = J.Run(name, v["machine"], v["model"], v["variant"], v["url"], v["engine"],
+                        v["effective_context"])
+            if run in full:
+                live[name] = run
+    counts = {v: sum(verdicts[n]["verdict"] == v for n in live) for v in _ICON}
+    # One machine label can have been measured through several servers or addresses.
+    servers = sorted({(k.machine, k.engine, k.url) for k in full})
+    where: dict[tuple[str, str, str], str] = {}
+    for machine, engine, url in servers:
+        same = [s for s in servers if s[:2] == (machine, engine)]
+        number = f", address {same.index((machine, engine, url)) + 1}" if len(same) > 1 else ""
+        where[(machine, engine, url)] = f"{machine} ({engine}{number})"
     tokens = sum((c.get("prompt_tokens") or 0) + (c.get("completion_tokens") or 0) for c in calls)
     out = [f"<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'><title>Local jobs report</title><style>{_CSS}</style>",
            "<h1>What your computers can take off the frontier models</h1>",
@@ -59,8 +72,13 @@ def render(jobs: dict[str, J.Job], rows: list[dict], verdicts: dict[str, dict],
                "“Guessing” is what you score by always giving the commonest answer.</p>")
     body = []
     for name, v in sorted(verdicts.items()):
-        plain = share.get((name, v["machine"], v["model"], "plain"))
-        chosen = share[(name, v["machine"], v["model"], v["variant"])]
+        if name not in live:
+            body.append(f"<tr><td><b>{escape(name)}</b></td><td>out of date: bench it again</td>"
+                        "<td colspan=4 class=mute>The job or its results changed since this "
+                        "verdict.</td></tr>")
+            continue
+        plain = share.get(live[name]._replace(variant="plain"))
+        chosen = share[live[name]]
         why = [f"best of {v['options_tried']} model and prompt pairs on practice cases",
                f"prompt “{v['variant']}”"
                + (f" ({(chosen - plain) * 100:+.0f} points over plain)" if plain is not None and v["variant"] != "plain" else "")]
@@ -71,14 +89,15 @@ def render(jobs: dict[str, J.Job], rows: list[dict], verdicts: dict[str, dict],
                     + f"</td><td>{v['latency_s']:.1f}s</td><td>{escape('; '.join(why))}</td></tr>")
     out.append(_table(["Job", "Verdict", "Model", "Held-back", "Per answer", "Why"], body))
 
-    for machine in sorted({k[1] for k in full}):
-        models = sorted({k[2] for k in full if k[1] == machine})
-        out.append(f"<h2>Who is good at what — {escape(machine)}</h2><p class=mute>Share of all cases passed, best prompt. Darker is better.</p>")
+    for server in servers:
+        here = {k: s for k, s in share.items() if (k.machine, k.engine, k.url) == server}
+        models = sorted({k.model for k in here})
+        out.append(f"<h2>Who is good at what — {escape(where[server])}</h2><p class=mute>Share of all cases passed, best prompt. Darker is better.</p>")
         body = []
         for name in sorted(jobs):
             cells = [f"<td><b>{escape(name)}</b></td>"]
             for model in models:
-                got = [s for k, s in share.items() if k[:3] == (name, machine, model)]
+                got = [s for k, s in here.items() if (k.job, k.model) == (name, model)]
                 if not got:
                     cells.append("<td class=heat>–</td>")
                     continue
@@ -91,23 +110,24 @@ def render(jobs: dict[str, J.Job], rows: list[dict], verdicts: dict[str, dict],
     out.append("<h2>How to talk to small models</h2><p class=mute>Average pass rate by prompt style, over the jobs and models that ran every style.</p>")
     by_style: dict[str, list[float]] = {}
     for k, s in share.items():
-        by_style.setdefault(k[3], []).append(s)
+        by_style.setdefault(k.variant, []).append(s)
     out.append(_table(["Prompt style", "", "Pass rate", "Runs"], [
         _bar(mean(v), name) + f"<td>{mean(v):.0%}</td><td>{len(v)}</td></tr>"
         for name, v in sorted(by_style.items(), key=lambda kv: -mean(kv[1]))]))
 
     out.append("<h2>Speed</h2><p class=mute>Typical seconds per answer. Orange is the Mac.</p>")
-    speed: dict[tuple[str, str], list[float]] = {}
+    speed: dict[tuple[str, tuple[str, str, str]], list[float]] = {}
     for k, t in full.items():
-        speed.setdefault((k[2], k[1]), []).append(t["latency"])
+        speed.setdefault((k.model, (k.machine, k.engine, k.url)), []).append(t["latency"])
     slowest = max((mean(v) for v in speed.values()), default=1) or 1
     out.append(_table(["Model", "", "Seconds"], [
-        _bar(mean(v) / slowest, f"{model} ({machine})", machine.startswith("mac")) + f"<td>{mean(v):.2f}</td></tr>"
-        for (model, machine), v in sorted(speed.items(), key=lambda kv: mean(kv[1]))]))
+        _bar(mean(v) / slowest, f"{model} — {where[server]}", server[0].startswith("mac"))
+        + f"<td>{mean(v):.2f}</td></tr>"
+        for (model, server), v in sorted(speed.items(), key=lambda kv: mean(kv[1]))]))
 
     out.append("<h2>Where they fail</h2>")
-    for name, v in sorted(verdicts.items()):
-        failed = table.get((name, v["machine"], v["model"], v["variant"]), {}).get("failed", [])
+    for name, run in sorted(live.items()):
+        failed = full[run]["failed"]
         if not failed:
             continue
         inputs = {c.id: c for c in jobs[name].cases}

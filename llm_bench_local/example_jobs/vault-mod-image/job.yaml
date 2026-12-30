@@ -13,12 +13,13 @@ variants:
       Delete quality tags (masterpiece, best quality, 8k, trending on artstation, octane render, ultra
       detailed),
 
-      model flags and quality negatives such as bad anatomy. Say a real exclusion, such as no people,
-      as a
+      model flags and quality negatives such as bad anatomy. Write each real exclusion as its own sentence, "No X.",
 
-      plain sentence. Keep every subject, colour, style, place and light word exactly as written.
+      such as "No people. No text." Keep every subject, colour, style, place and light word exactly as written.
 
-      Describe subject, setting, lighting, camera or framing, and style in ordinary sentences.
+      Join what the input gives into ordinary sentences. Add no object, action, setting, framing or camera
+
+      detail that the input does not give.
 
       If an aspect ratio was given, end with "Aspect ratio: W:H". Output only the new prompt.
 
@@ -36,12 +37,13 @@ variants:
       Delete quality tags (masterpiece, best quality, 8k, trending on artstation, octane render, ultra
       detailed),
 
-      model flags and quality negatives such as bad anatomy. Say a real exclusion, such as no people,
-      as a
+      model flags and quality negatives such as bad anatomy. Write each real exclusion as its own sentence, "No X.",
 
-      plain sentence. Keep every subject, colour, style, place and light word exactly as written.
+      such as "No people. No text." Keep every subject, colour, style, place and light word exactly as written.
 
-      Describe subject, setting, lighting, camera or framing, and style in ordinary sentences.
+      Join what the input gives into ordinary sentences. Add no object, action, setting, framing or camera
+
+      detail that the input does not give.
 
       If an aspect ratio was given, end with "Aspect ratio: W:H". Output only the new prompt.
 
@@ -50,8 +52,7 @@ variants:
 
       Old: masterpiece, 8k, old sailor, harbour, golden hour, film photo --ar 3:2
 
-      New: A film photograph of an old sailor standing on a harbour wall at golden hour, framed from the
-      waist up. Aspect ratio: 3:2
+      New: A film photograph of an old sailor in a harbour at golden hour. Aspect ratio: 3:2
 
 
       Input:
